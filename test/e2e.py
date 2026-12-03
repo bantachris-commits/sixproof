@@ -34,7 +34,14 @@ def totp(secret_b32, t):
 
 def qr(page, path):
     page.locator("#qr").screenshot(path=path)
-    data, _, _ = cv2.QRCodeDetector().detectAndDecode(cv2.imread(path))
+    img, data = cv2.imread(path), ""
+    for scale in (1, 2, 3):  # small on-screen QR codes decode more reliably when upscaled
+        big = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST) if scale > 1 else img
+        data, _, _ = cv2.QRCodeDetector().detectAndDecode(big)
+        if data:
+            break
+    if not data:
+        raise AssertionError(f"could not decode QR code from {path}")
     u = urllib.parse.urlparse(data)
     return urllib.parse.unquote(u.path), urllib.parse.parse_qs(u.query)["secret"][0]
 
@@ -60,7 +67,7 @@ def main():
         browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
 
         def page(w=1280, h=900, scheme="light"):
-            pg = browser.new_page(viewport={"width": w, "height": h}, color_scheme=scheme)
+            pg = browser.new_page(viewport={"width": w, "height": h}, color_scheme=scheme, device_scale_factor=2)
             pg.on("pageerror", lambda e: errors.append(str(e)))
             pg.on("console", lambda m: m.type in ("error", "warning") and "favicon" not in m.text and errors.append(m.text))
             pg.on("request", lambda r: requests.add(r.url.split("?")[0]))
