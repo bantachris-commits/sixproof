@@ -112,6 +112,20 @@ def main():
             check(n.evaluate("document.documentElement.scrollWidth") <= w, f"no sideways scroll at {w}px {scheme}")
 
         browser.close()
+
+        # Plain http on a real hostname is not a secure context: the page must say so and make nothing.
+        port = srv.server_address[1]
+        args = ["--host-resolver-rules=MAP sixproof.test 127.0.0.1"]
+        insecure = p.chromium.launch(executable_path=exe, args=args) if exe else p.chromium.launch(args=args)
+        ip = insecure.new_page()
+        ip.on("pageerror", lambda e: errors.append(str(e)))
+        ip.goto(f"http://sixproof.test:{port}/index.html")
+        ip.wait_for_timeout(300)
+        check(ip.evaluate("window.isSecureContext") is False, "http on a real hostname is an insecure context")
+        check(ip.is_visible("#insecure") and not ip.is_visible("#qrwrap"), "insecure context shows the https notice and no QR")
+        check(ip.get_attribute("#secureLink", "href") == f"https://sixproof.test:{port}/index.html", "notice links to the https address")
+        check(ip.is_disabled("#mRemote") and ip.is_disabled("#mRoom"), "mode buttons are off in an insecure context")
+        insecure.close()
     srv.shutdown()
 
     check(not errors, f"no console errors or CSP violations {errors[:3]}")

@@ -95,6 +95,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0
 .btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .card .btn{border-color:var(--line);color:var(--ink);justify-self:start}
+.card a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .card .btn.solid{background:var(--green);border-color:var(--green);color:var(--on)}
 .card .btn:focus-visible{outline-color:var(--green)}
 .fine{font-size:13px;margin:0}
@@ -177,6 +178,11 @@ h3{font-size:19px;line-height:1.2;margin:0 0 4px}
           <dt>Algorithm</dt><dd>SHA-1</dd>
         </dl>
       </details>
+      <div class="erased" id="insecure" hidden>
+        <p class="big">Open the secure version</p>
+        <p id="insecureWhy">This browser is missing the cryptography this page needs. Try a current Chrome, Edge, Safari or Firefox.</p>
+        <a class="btn solid" id="secureLink" href="#" hidden>Go to the https address</a>
+      </div>
       <div class="erased" id="erased" hidden>
         <p class="big" id="big">Erased</p>
         <p id="gonep">The secret now exists only in the authenticator apps that scanned it.</p>
@@ -557,8 +563,21 @@ if (window.crypto && crypto.subtle && crypto.getRandomValues) {
       () => { el.mRemote.textContent = 'Remote (unavailable)'; el.mRemote.title = 'This browser failed the ML-KEM self-test, so Remote setup is off. Same room still works.'; });
   } else el.mRemote.textContent = 'Remote (unavailable)';
 } else {
-  el.hint.textContent = 'This page needs a secure (https) connection and a current browser to make a secret.';
-  el.fresh.hidden = el.mRemote.disabled = true;
+  // Web Crypto only exists on secure (https) pages. Say so plainly instead of failing quietly.
+  const insecure = !window.isSecureContext && location.protocol === 'http:';
+  for (const k of ['names', 'qrwrap', 'manual', 'erased']) el[k].hidden = true;
+  $('insecure').hidden = false;
+  el.mRoom.disabled = el.mRemote.disabled = true;
+  el.done.hidden = el.fresh.hidden = el.bar.hidden = el.tick.hidden = true;
+  el.lbl.textContent = insecure ? 'Not a secure connection' : 'Browser not supported';
+  el.hint.textContent = insecure ? 'Nothing was created. Your code is only made on the https version of this page.' : 'Nothing was created.';
+  if (insecure) {
+    const a = $('secureLink');
+    a.href = 'https://' + location.host + location.pathname;
+    a.textContent = 'Go to https://' + location.host;
+    a.hidden = false;
+    $('insecureWhy').textContent = 'You opened this page over http://, so your browser switched off the cryptography it needs to make a secret.';
+  }
 }
 })();
 </script>
