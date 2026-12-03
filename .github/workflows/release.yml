@@ -1,20 +1,42 @@
 name: Release
 
+# Publishes a release when a v* tag is pushed, or from Actions > Release > Run workflow,
+# which tags the current main with the version you enter.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version to release, like v1.0.0. This tags the current main."
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   release:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
       id-token: write
       attestations: write
     steps:
+      - name: Check the version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::The version must look like v1.2.3."; exit 1
+          fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] &&
+             gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --silent 2>/dev/null; then
+            echo "::error::That version is already tagged."; exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -44,11 +66,13 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           SUM=$(cut -d' ' -f1 dist/SHA256SUMS)
           cp dist/index.html "sixproof-$TAG.html"
           sed "s/index.html/sixproof-$TAG.html/" dist/SHA256SUMS > SHA256SUMS
           printf 'SHA-256 of the page: `%s`\n\nVerify the download:\n\n```\nsha256sum -c SHA256SUMS\ngh attestation verify sixproof-%s.html --repo %s\n```\n' \
             "$SUM" "$TAG" "$GITHUB_REPOSITORY" > notes.md
-          gh release create "$TAG" "sixproof-$TAG.html" SHA256SUMS --verify-tag --title "Sixproof $TAG" --notes-file notes.md
+          # A pushed tag must already exist; a manual run creates the tag on the commit it built.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then WHERE=--verify-tag; else WHERE="--target=$GITHUB_SHA"; fi
+          gh release create "$TAG" "sixproof-$TAG.html" SHA256SUMS "$WHERE" --title "Sixproof $TAG" --notes-file notes.md
