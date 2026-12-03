@@ -7,292 +7,336 @@
 <!--@CSP@-->
 <title>Sixproof</title>
 <style>
-/* VOICE work tool: calm, certain, no theatre
-   IDEA a two-part ticket stub both phones scan, then the matching number
-   PICTURE the card (names, QR or code swap) beside the live number: check number, then six-digit code
-   COLOUR white ground, ink #0b0b10, signal green band #00a862, mist #eafaf2; night #07130d
-   TYPE Space Grotesk 500 (embedded) display + system text face
-   LAYOUT title across the top; green band with card left, number right; phone stacks title, card, number */
+/* VOICE everyday, calm under pressure: plain words, one bold object
+   IDEA a two-part ticket stub that both phones match, sitting on a quiet page
+   PICTURE the setup card itself: jade header band, perforated edge, the live six-digit code large
+   COLOUR white paper, slate ink #1b2a3a, jade #0f7b5f for action, apricot #f2b544 only for the caller rule, mist #f3f6f4 bands
+   TYPE Space Grotesk 500 (embedded) for headline, numbers and headings + system text face
+   LAYOUT headline across the top; narrow pitch column left, card offset right; sections alternate narrow/wide; phone stacks headline, pitch, card */
 @font-face{font-family:"Space Grotesk";font-style:normal;font-weight:500;font-display:swap;src:url(data:font/woff2;base64,/*@FONT@*/) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f4ed);--mute:light-dark(#4b525a,#a3baad);--line:light-dark(#dbe4de,#1e3829);--green:light-dark(#00a862,#00a05d);--gtext:light-dark(#007a47,#4fd896);--on:#04120b;--card:light-dark(#fff,#0c1d14);--mist:light-dark(#eafaf2,#0a1a12);--seg:light-dark(#eafaf2,#07130d);--segon:light-dark(#fff,#1b3a2a);--err:light-dark(#b42318,#ff8f85)}
+:root{color-scheme:light dark;--paper:light-dark(#ffffff,#10161d);--mist:light-dark(#f3f6f4,#151c24);--surface:light-dark(#ffffff,#18212b);--ink:light-dark(#1b2a3a,#e8edf2);--muted:light-dark(#5a6676,#9aa7b4);--line:light-dark(#dde3e1,#283340);--jade:light-dark(#0f7b5f,#4cc99f);--onjade:light-dark(#ffffff,#0b1a14);--jadetint:light-dark(#e5f2ec,#163029);--apricot:#f2b544;--apricottint:light-dark(#fdf0d2,#352b16);--err:light-dark(#b42318,#ff8f85)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html{scroll-padding-top:24px}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;overflow-x:clip}
-h1,h2,h3,.code,.big,.plus{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;letter-spacing:-.02em}
-.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin-inline:auto}
-.top{padding-bottom:clamp(20px,3vw,36px)}
-.top .wrap{display:grid;gap:10px 56px;align-items:end}
-h1{font-size:clamp(40px,6vw,56px);line-height:1.05;margin:0}
-.lede{margin:0;font-size:17px;max-width:64ch}
-.lede{font-size:clamp(18px,2vw,21px);font-weight:500}
-.intro{padding-top:0}
-.introgrid{display:grid;gap:20px 56px}
-.intro h2{font-size:22px;margin:0 0 8px}
-.intro p{margin:0 0 10px;max-width:62ch}
-.steps{margin:0;padding-left:1.25em}
-.steps li{margin:0 0 8px;padding-left:4px}
-.rule{margin-top:22px;background:var(--ink);color:var(--bg);border-radius:14px;padding:18px 22px}
-.rulehead{font:500 clamp(20px,2.4vw,26px)/1.2 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 6px!important}
-.rule p{margin:0;max-width:78ch}
-.stage{background:var(--green);color:var(--on)}
-.stage .wrap{display:grid;gap:clamp(28px,4vw,64px);align-items:center}
-.card{background:var(--card);color:var(--ink);border-radius:18px;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.1),0 22px 44px -28px rgba(0,36,18,.7)}
-.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 20px 0;padding:4px;background:var(--seg);border-radius:12px}
-.mode button{font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer}
-.mode button[aria-pressed=true]{background:var(--segon);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
-.mode button:focus-visible{outline:2px solid var(--green);outline-offset:1px}
-.names{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;padding:16px 20px 18px}
-label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
-input,textarea{font:16px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
-textarea{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:none;height:84px;word-break:break-all}
+body{background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;overflow-x:clip}
+h1,h2,h3,.code,.big,.plus,.wordmark,.rulehead,.steps li::before{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--jade);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1200px;margin-inline:auto;padding-left:max(5vw,18px,env(safe-area-inset-left,0px));padding-right:max(5vw,18px,env(safe-area-inset-right,0px))}
+
+/* nav */
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-block:22px}
+.wordmark{font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.nav nav{display:flex;flex-wrap:wrap;gap:6px 26px}
+.nav nav a{color:var(--muted);text-decoration:none;font-size:15px}
+.nav nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+/* hero */
+.hero{padding-block:clamp(24px,5vw,72px) clamp(56px,8vw,112px)}
+.herogrid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+h1{font-size:clamp(44px,6.6vw,80px);line-height:1;letter-spacing:-.035em;margin:0;text-wrap:balance}
+.lede{font-size:clamp(19px,1.7vw,21px);line-height:1.45;margin:0;max-width:30ch}
+.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin:30px 0 34px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:600 16px system-ui,-apple-system,"Segoe UI",sans-serif;min-height:46px;padding:0 20px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);background:transparent;color:var(--ink);text-decoration:none}
+.btn.primary{background:var(--jade);border-color:var(--jade);color:var(--onjade)}
+.ctas .btn.primary{min-height:54px;padding:0 28px;font-size:17px}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.textlink{font-weight:600;text-underline-offset:5px}
+.rule{background:var(--apricottint);border-radius:18px;padding:20px 22px 22px;max-width:34rem}
+.rulehead{font-size:clamp(21px,2vw,24px);line-height:1.2;letter-spacing:-.015em;margin:0 0 8px;text-wrap:balance}
+.rule p{margin:0}
+.rule p:last-child{font-size:16px}
+
+/* the card */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;container-type:inline-size;box-shadow:0 1px 0 rgba(27,42,58,.04),0 34px 70px -46px rgba(27,42,58,.55)}
+.band{background:var(--jade);padding:12px 14px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--onjade) 14%,transparent)}
+.mode button{font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--onjade);cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--surface);color:var(--ink)}
+.mode button:disabled{opacity:.55;cursor:not-allowed}
+.mode button:focus-visible{outline-color:var(--onjade)}
+.names{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;padding:18px 22px 20px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+input,textarea{font:16px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
+textarea{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:none;height:88px;word-break:break-all}
 textarea[readonly]{background:var(--mist);border-color:transparent}
-input:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 32%,transparent)}
-.plus{font-size:24px;line-height:46px;color:var(--mute)}
-.stub{border-top:2px dashed var(--line);padding:22px 20px 20px;position:relative}
-.stub::before,.stub::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--green)}
-.stub::before{left:-11px}
-.stub::after{right:-11px}
-.qr{background:#fff;color:#000;border-radius:10px;aspect-ratio:1;width:100%;max-width:330px;margin:0 auto;border:1px solid var(--line);overflow:hidden}
+input:focus,textarea:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px color-mix(in srgb,var(--jade) 28%,transparent)}
+.plus{font-size:24px;line-height:46px;color:var(--muted)}
+.perf{border-top:2px dashed var(--line);position:relative}
+.perf::before,.perf::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:1px solid var(--line)}
+.perf::before{left:-12px}
+.perf::after{right:-12px}
+.body{display:grid;gap:24px;padding:24px 22px 26px}
+.side{display:grid;gap:14px;align-content:start}
+.qr{background:#fff;color:#000;border-radius:14px;aspect-ratio:1;width:100%;max-width:300px;margin:0 auto;border:1px solid var(--line);overflow:hidden}
 .qr.idle{background:var(--mist);color:var(--line)}
 .qr svg{width:100%;height:100%;display:block}
-.qrcap{text-align:center;margin:12px 0 0;font-size:15px;color:var(--mute)}
+.qrcap{text-align:center;margin:0;font-size:15px;color:var(--muted)}
 .qrcap b{color:var(--ink);font-weight:600}
-.remote{display:flex;flex-direction:column;gap:20px}
+.remote{display:flex;flex-direction:column;gap:18px}
 .remote.joiner #inBlk{order:-1}
 .pick{display:grid;gap:10px}
-.choice{display:grid;gap:2px;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;min-height:64px}
+.choice{display:grid;gap:2px;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;min-height:64px}
 .choice b{font-size:16px;font-weight:600}
-.choice span{color:var(--mute)}
-.choice:hover{border-color:var(--green)}
-.choice:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.choice span{color:var(--muted)}
+.choice:hover{border-color:var(--jade)}
 .blk{display:grid;gap:8px}
-.blab{margin:0;font-size:13px;font-weight:600;color:var(--mute)}
-.note{margin:0;font-size:14px;color:var(--mute)}
+.note{margin:0;font-size:14px;color:var(--muted)}
 .err{margin:0;font-size:14px;color:var(--err)}
 .err:empty{display:none}
-.manual{border-top:1px solid var(--line);padding:0 20px}
-.manual summary{cursor:pointer;min-height:50px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;list-style:none}
+.blk .btn{justify-self:start}
+.manual{border-top:1px solid var(--line);padding-top:4px}
+.manual summary{cursor:pointer;min-height:46px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;list-style:none}
 .manual summary::-webkit-details-marker{display:none}
 .manual summary::after{content:"+";margin-left:auto;font:500 22px "Space Grotesk",sans-serif}
 .manual[open] summary::after{content:"\2013"}
-.manual summary:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
 .key{display:block;font:500 17px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.03em;overflow-wrap:anywhere}
-.spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 18px;font-size:14px;margin:14px 0 18px}
-.spec dt{color:var(--mute)}
+.spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 18px;font-size:14px;margin:12px 0 6px}
+.spec dt{color:var(--muted)}
 .spec dd{margin:0}
-.erased{padding:26px 22px 26px}
-.big{font-size:34px;line-height:1.05;margin:0 0 8px}
-.erased p{margin:0 0 18px}
-.check{display:grid;gap:10px;align-content:center}
-.lbl{margin:0;font-weight:600;font-size:17px}
-.code{margin:0;font-size:clamp(64px,10vw,116px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.code.sas{display:grid;grid-template-columns:repeat(2,max-content);gap:.08em .45em;font-size:clamp(40px,6vw,72px);line-height:1.05}
-.check.off .code{opacity:.4}
-.bar{height:8px;border-radius:8px;background:rgba(4,18,11,.18);overflow:hidden;max-width:520px}
-.bar i{display:block;height:100%;background:var(--on);transform-origin:left;transition:transform .25s linear}
-.tick{margin:0;font-size:15px;font-variant-numeric:tabular-nums;min-height:1.55em}
-.hint{margin:8px 0 0;max-width:50ch}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.erased{padding:6px 0}
+.big{font-size:30px;line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+.erased p{margin:0 0 16px}
+.check{display:grid;gap:10px;align-content:start;container-type:inline-size}
+.lbl{margin:0;font-weight:600;font-size:15px;color:var(--muted)}
+.code{margin:0;font-size:clamp(40px,23cqi,88px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code.sas{display:grid;grid-template-columns:repeat(2,max-content);gap:.1em .4em;font-size:clamp(24px,14.5cqi,46px);line-height:1.1}
+.check.off .code{opacity:.35}
+.bar{height:8px;border-radius:8px;background:var(--jadetint);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--jade);transform-origin:left;transition:transform .25s linear}
+.tick{margin:0;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.55em}
+.hint{margin:4px 0 0;font-size:16px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .acts:not(:has(button:not([hidden]))){display:none}
-.btn{font:600 16px system-ui,-apple-system,"Segoe UI",sans-serif;min-height:46px;padding:0 20px;border-radius:999px;cursor:pointer;border:1.5px solid var(--on);background:transparent;color:var(--on)}
-.btn.solid{background:var(--on);color:#fff}
-.btn:hover:not(:disabled){filter:brightness(1.25)}
-.btn:active:not(:disabled){transform:translateY(1px)}
-.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.card .btn{border-color:var(--line);color:var(--ink);justify-self:start}
-.card a.btn{display:inline-flex;align-items:center;text-decoration:none}
-.card .btn.solid{background:var(--green);border-color:var(--green);color:var(--on)}
-.card .btn:focus-visible{outline-color:var(--green)}
-.fine{font-size:13px;margin:0}
-h2{font-size:clamp(30px,4vw,40px);line-height:1.05;margin:0 0 24px}
-h3{font-size:19px;line-height:1.2;margin:0 0 4px}
-.cols{display:grid;gap:32px 64px}
-.script{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.script li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:17px}
-.script b{font-weight:600}
-.script .you b{color:var(--gtext)}
-.rules,.four{list-style:none;margin:0;padding:0;display:grid;gap:22px 36px}
-.rules p,.four p{margin:0}
-.setup{background:var(--mist)}
-.four li{border-top:1px solid var(--ink);padding-top:14px}
-.foot dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;margin:0}
-.foot dt{font-weight:600}
-.foot dd{margin:0;overflow-wrap:anywhere}
-.foot a{color:var(--gtext)}
-.foot .cols>p{margin:0;font-size:17px;max-width:52ch}
-.credit{font-size:13px;color:var(--mute);margin:32px 0 0}
-@media(min-width:600px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:860px){.introgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top .wrap{grid-template-columns:auto minmax(0,1fr)}}
-@media(min-width:880px){.stage .wrap{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
-@media(min-width:1080px){.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:420px){.names{padding:14px 14px 16px}.stub{padding:20px 14px 16px}.manual{padding:0 14px}.mode{margin:14px 14px 0}}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.fine{font-size:13px;margin:0;color:var(--muted)}
+
+/* sections */
+.sec{padding-block:clamp(64px,9vw,128px)}
+.how,.hood{background:var(--mist)}
+h2{font-size:clamp(30px,3.4vw,40px);line-height:1.05;letter-spacing:-.025em;margin:0 0 18px}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
+.split{display:grid;gap:32px 80px}
+.split p{max-width:62ch}
+.intro p{margin:0 0 14px}
+.steps{list-style:none;counter-reset:step;margin:0;padding:0}
+.steps li{counter-increment:step;display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:16px;padding:26px 0;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:0;padding-top:4px}
+.steps li::before{content:counter(step);grid-row:span 2;font-size:36px;line-height:1;color:var(--jade)}
+.steps p{margin:0}
+.script{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px}
+.script li{max-width:min(88%,34rem);padding:14px 18px;border-radius:20px 20px 20px 6px;background:var(--mist)}
+.script li.you{justify-self:end;border-radius:20px 20px 6px 20px;background:var(--jadetint)}
+.who{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.rules{list-style:none;margin:0;padding:0;display:grid;gap:26px;align-content:start}
+.rules p,.habits dd{margin:0}
+.habits{margin:0;display:grid;gap:6px 0}
+.habits dt{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;font-size:20px;letter-spacing:-.01em;padding-top:22px;border-top:1px solid var(--line)}
+.habits dt:first-child{padding-top:0;border-top:0}
+.habits dd{max-width:62ch}
+.hood{font-size:15px}
+.hood .lead{font-size:17px;margin:0 0 30px;max-width:62ch}
+.hood dl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 28px;margin:0}
+.hood dt{font-weight:600;padding-top:12px}
+.hood dd{margin:0;overflow-wrap:anywhere;color:var(--muted)}
+.hood a{color:var(--jade)}
+.credit{color:var(--muted);margin:36px 0 0;font-size:13px}
+
+@media(max-width:600px){.nav nav a:not(.src){display:none}.names{padding:16px 16px 18px}.body{padding:20px 16px 22px}.band{padding:10px}}
+@media(min-width:600px){.hood dl{grid-template-columns:max-content minmax(0,1fr)}.hood dt{padding-top:0}}
+@container (min-width:600px){.body{grid-template-columns:minmax(0,250px) minmax(0,1fr);align-items:start;gap:28px}}
+@media(min-width:900px){
+  .split{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}
+  .split.flip{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}
+  .intro{position:sticky;top:32px;align-self:start}
+  .rules{padding-top:76px}
+}
+@media(min-width:1040px){
+  .herogrid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:28px;row-gap:40px}
+  h1{grid-column:1/10}
+  .pitch{grid-column:1/6;grid-row:2;padding-top:6px}
+  .card{grid-column:6/13;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="band top">
-  <div class="wrap">
-    <h1>Sixproof</h1>
-    <p class="lede">Post-quantum safe, out-of-band mutual identification using the authenticator app of your choice.</p>
+<header class="nav">
+  <div class="wrap navrow">
+    <a class="wordmark" href="#top">Sixproof</a>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#call">On the call</a>
+      <a href="#hood">Under the hood</a>
+      <a class="src" href="/*@REPO@*/">Source</a>
+    </nav>
   </div>
 </header>
 
-<section class="band intro" aria-labelledby="h-intro">
-  <div class="wrap">
-    <div class="introgrid">
-      <div>
-        <h2 id="h-intro">What it’s for</h2>
-        <p>Your boss calls and needs a wire sent right now. Is that really your boss, or someone with a cloned voice and a spoofed number?</p>
-        <p>Sixproof sets the two of you up with a six-digit code that changes every 30 seconds. It lives in Google Authenticator, Microsoft Authenticator or whatever authenticator app you already use. If the caller can’t read you the right code, it isn’t them.</p>
-      </div>
-      <div>
-        <h2>How to use it</h2>
-        <ol class="steps">
-          <li><b>Set it up once.</b> In the same room, both phones scan the QR code below. In different places, pick Remote and trade setup codes.</li>
-          <li><b>When a call asks for money, access or an exception,</b> ask the caller for their Sixproof code.</li>
-          <li><b>Check it against your app.</b> Every digit has to match. If it doesn’t, hang up and call them back on a number you already have.</li>
-        </ol>
+<main id="top">
+<section class="hero" aria-labelledby="h-hero">
+  <div class="wrap herogrid">
+    <h1 id="h-hero">Make sure it’s really them.</h1>
+    <div class="pitch">
+      <p class="lede">Post-quantum safe, out-of-band mutual identification using the authenticator app of your choice.</p>
+      <p class="ctas"><a class="btn primary" id="cta" href="#setup">Set up a code</a><a class="textlink" href="#how">How it works</a></p>
+      <div class="rule" role="note">
+        <p class="rulehead">Whoever made the call reads the code. Whoever answered checks it.</p>
+        <p>Never read your code to someone who called you, no matter who they say they are. That’s the scam: they get your code, then read it to your boss as if they were you.</p>
       </div>
     </div>
-    <div class="rule" role="note">
-      <p class="rulehead">Whoever made the call reads the code. Whoever answered checks it.</p>
-      <p>Never read your code to someone who called you, no matter who they say they are. That’s the scam: they get your code, then read it to your boss as if they were you.</p>
-    </div>
-  </div>
-</section>
 
-<section class="band stage" aria-label="Make a shared code">
-  <div class="wrap">
-    <div class="card">
-      <div class="mode" role="group" aria-label="Where are you">
-        <button type="button" id="mRoom" aria-pressed="true">Same room</button>
-        <button type="button" id="mRemote" aria-pressed="false">Remote</button>
+    <div class="card" id="setup">
+      <div class="band">
+        <div class="mode" role="group" aria-label="Where are you">
+          <button type="button" id="mRoom" aria-pressed="true">Same room</button>
+          <button type="button" id="mRemote" aria-pressed="false">Remote</button>
+        </div>
       </div>
       <div class="names" id="names">
         <label for="me">Your name<input id="me" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Jordan"></label>
         <span class="plus" aria-hidden="true">+</span>
         <label for="them">Their name<input id="them" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Dana"></label>
       </div>
+      <div class="perf" aria-hidden="true"></div>
+      <div class="body">
+        <div class="side">
+          <div class="remote" id="remote" hidden>
+            <div class="pick" id="pick">
+              <button class="choice" id="startBtn" type="button"><b>Start setup</b><span>You get an invite code to send them.</span></button>
+              <button class="choice" id="joinBtn" type="button"><b>I have an invite code</b><span>Paste it here and send back a reply.</span></button>
+            </div>
+            <div class="blk" id="outBlk" hidden>
+              <label for="out" id="outLab">Your invite code</label>
+              <textarea id="out" readonly spellcheck="false"></textarea>
+              <p class="note" id="outNote"></p>
+              <button class="btn" id="copyOut" type="button">Copy code</button>
+            </div>
+            <div class="blk" id="inBlk" hidden>
+              <label for="inp" id="inLab">Their reply code</label>
+              <textarea id="inp" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste the code that starts with SP1"></textarea>
+              <p class="err" id="err" role="alert"></p>
+            </div>
+          </div>
 
-      <div class="stub remote" id="remote" hidden>
-        <div class="pick" id="pick">
-          <button class="choice" id="startBtn" type="button"><b>Start setup</b><span>You get an invite code to send them.</span></button>
-          <button class="choice" id="joinBtn" type="button"><b>I have an invite code</b><span>Paste it here and send back a reply.</span></button>
+          <div id="qrwrap">
+            <div class="qr idle" id="qr" role="img" aria-label="The QR code appears after both names are entered"></div>
+            <p class="qrcap" id="qrcap">Enter both names to get the QR code.</p>
+          </div>
+          <details class="manual" id="manual" hidden>
+            <summary>Can’t scan? Type the key instead</summary>
+            <code class="key" id="key"></code>
+            <dl class="spec">
+              <dt>Account</dt><dd id="acct"></dd>
+              <dt>Type</dt><dd>Time-based</dd>
+              <dt>Digits</dt><dd>6</dd>
+              <dt>Interval</dt><dd>30 seconds</dd>
+              <dt>Algorithm</dt><dd>SHA-1</dd>
+            </dl>
+          </details>
+          <div class="erased" id="insecure" hidden>
+            <p class="big">Open the secure version</p>
+            <p id="insecureWhy">This browser is missing the cryptography this page needs. Try a current Chrome, Edge, Safari or Firefox.</p>
+            <a class="btn primary" id="secureLink" href="#" hidden>Go to the https address</a>
+          </div>
+          <div class="erased" id="erased" hidden>
+            <p class="big" id="big">Erased</p>
+            <p id="gonep">Now the secret only lives in the authenticator apps that scanned it.</p>
+            <button class="btn primary" id="again" type="button">Make another</button>
+          </div>
         </div>
-        <div class="blk" id="outBlk" hidden>
-          <label for="out" id="outLab">Your invite code</label>
-          <textarea id="out" readonly spellcheck="false"></textarea>
-          <p class="note" id="outNote"></p>
-          <button class="btn" id="copyOut" type="button">Copy code</button>
-        </div>
-        <div class="blk" id="inBlk" hidden>
-          <label for="inp" id="inLab">Their reply code</label>
-          <textarea id="inp" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste the code that starts with SP1"></textarea>
-          <p class="err" id="err" role="alert"></p>
-        </div>
-      </div>
 
-      <div class="stub" id="qrwrap">
-        <div class="qr idle" id="qr" role="img" aria-label="The QR code appears after both names are entered"></div>
-        <p class="qrcap" id="qrcap">Enter both names to get the QR code.</p>
+        <div class="check" id="check">
+          <p class="lbl" id="lbl">Waiting for names</p>
+          <p class="code" id="code">––– –––</p>
+          <div class="bar" id="bar"><i id="fill"></i></div>
+          <p class="tick" id="tick"></p>
+          <p class="hint" id="hint">The QR code and the number show up once both names are in.</p>
+          <div class="acts">
+            <button class="btn primary" id="ok" type="button" hidden>I heard all 20. They match</button>
+            <button class="btn" id="no" type="button" hidden>They don’t match</button>
+            <button class="btn primary" id="done" type="button" disabled>They match. Erase it</button>
+            <button class="btn" id="fresh" type="button">New secret</button>
+          </div>
+          <p class="fine" id="auto"></p>
+        </div>
       </div>
-      <details class="manual" id="manual" hidden>
-        <summary>Can’t scan? Type the key instead</summary>
-        <code class="key" id="key"></code>
-        <dl class="spec">
-          <dt>Account</dt><dd id="acct"></dd>
-          <dt>Type</dt><dd>Time-based</dd>
-          <dt>Digits</dt><dd>6</dd>
-          <dt>Interval</dt><dd>30 seconds</dd>
-          <dt>Algorithm</dt><dd>SHA-1</dd>
-        </dl>
-      </details>
-      <div class="erased" id="insecure" hidden>
-        <p class="big">Open the secure version</p>
-        <p id="insecureWhy">This browser is missing the cryptography this page needs. Try a current Chrome, Edge, Safari or Firefox.</p>
-        <a class="btn solid" id="secureLink" href="#" hidden>Go to the https address</a>
-      </div>
-      <div class="erased" id="erased" hidden>
-        <p class="big" id="big">Erased</p>
-        <p id="gonep">The secret now exists only in the authenticator apps that scanned it.</p>
-        <button class="btn solid" id="again" type="button">Make another</button>
-      </div>
-    </div>
-
-    <div class="check" id="check">
-      <p class="lbl" id="lbl">Waiting for names</p>
-      <p class="code" id="code">––– –––</p>
-      <div class="bar" id="bar"><i id="fill"></i></div>
-      <p class="tick" id="tick"></p>
-      <p class="hint" id="hint">The QR code and the number show up once both names are in.</p>
-      <div class="acts">
-        <button class="btn solid" id="ok" type="button" hidden>I heard all 20. They match</button>
-        <button class="btn" id="no" type="button" hidden>They don’t match</button>
-        <button class="btn solid" id="done" type="button" disabled>They match. Erase it</button>
-        <button class="btn" id="fresh" type="button">New secret</button>
-      </div>
-      <p class="fine" id="auto"></p>
     </div>
   </div>
 </section>
 
-<section class="band" aria-labelledby="h-call">
-  <div class="wrap">
-    <h2 id="h-call">On the call</h2>
-    <div class="cols">
+<section class="sec how" id="how" aria-labelledby="h-how">
+  <div class="wrap split">
+    <div class="intro">
+      <h2 id="h-how">How it works</h2>
+      <p>Your boss calls and needs a wire sent right now. Is that really your boss, or someone with a cloned voice and a spoofed number?</p>
+      <p>Sixproof sets the two of you up with a six-digit code that changes every 30 seconds. It lives in Google Authenticator, Microsoft Authenticator or whatever authenticator app you already use. If the caller can’t read you the right code, it isn’t them.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Set it up once</h3><p>In the same room, both phones scan the QR code and nothing gets sent anywhere. In different places, pick Remote. One of you sends an invite code, the other sends back a reply, then you call each other from the company directory and check a 20-digit number. Whoever answers reads it, whoever called checks it.</p></li>
+      <li><h3>Ask for the code</h3><p>When a call asks for money, access or an exception, ask the caller for their Sixproof code.</p></li>
+      <li><h3>Check every digit</h3><p>If it matches, go ahead. If it doesn’t, hang up and call them back on a number you already have.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec" id="call" aria-labelledby="h-call">
+  <div class="wrap split flip">
+    <div>
+      <h2 id="h-call">On the call</h2>
       <ol class="script">
-        <li><b>Caller</b><span>“Hey, it’s Dana. I need a wire out before 3.”</span></li>
-        <li class="you"><b>You</b><span>“Okay. Read me your Sixproof code.”</span></li>
-        <li><b>Caller</b><span>“Four eight two, nine one three.”</span></li>
-        <li class="you"><b>You</b><span>Check your app. If it matches, go ahead. If it doesn’t, say you’ll call back, hang up, and dial Dana from the company directory.</span></li>
+        <li><span class="who">Caller</span>“Hey, it’s Dana. I need a wire out before 3.”</li>
+        <li class="you"><span class="who">You</span>“Okay. Read me your Sixproof code.”</li>
+        <li><span class="who">Caller</span>“Four eight two, nine one three.”</li>
+        <li class="you"><span class="who">You</span>Check your app. If it matches, go ahead. If it doesn’t, say you’ll call back, hang up, and dial Dana from the company directory.</li>
       </ol>
-      <ul class="rules">
-        <li><h3>Caller reads, you check</h3><p>The person who placed the call and wants something reads their code. You check every digit.</p></li>
-        <li><h3>Never read yours on a call you didn’t make</h3><p>If someone calls and asks for your code, hang up. They’re trying to pass it to someone else.</p></li>
-        <li><h3>One retry</h3><p>The code changes every 30 seconds. If it flipped while they were reading, have them read the new one. Two misses, hang up and call back.</p></li>
-        <li><h3>Call back on a number you trust</h3><p>Use the company directory or a number you’ve had for a while. Not one from the call, an email, a text or someone’s signature.</p></li>
-      </ul>
     </div>
-  </div>
-</section>
-
-<section class="band setup" aria-labelledby="h-setup">
-  <div class="wrap">
-    <h2 id="h-setup">Setting it up</h2>
-    <ul class="four">
-      <li><h3>Same room</h3><p>Both phones scan the QR code on this page. Nothing gets sent anywhere. Don’t do it over a video call, use Remote for that. Screen shares get recorded.</p></li>
-      <li><h3>Remote</h3><p>One of you starts and sends an invite code, the other pastes it and sends back a reply. Email or chat is fine for those. Then call each other from the company directory and read the 20-digit check number. Whoever answers reads it, whoever called checks it.</p></li>
-      <li><h3>Keep it between two people</h3><p>Never send the QR code or the key to anyone. Don’t use one code for a whole team either. All that proves is someone is on the team.</p></li>
-      <li><h3>Redo it on your terms</h3><p>Got a new phone? You start the new setup and you make the calls, then delete the old entry. If someone emails asking to redo Sixproof, especially around a payment, treat it as an attack.</p></li>
+    <ul class="rules">
+      <li><h3>Caller reads, you check</h3><p>The person who placed the call and wants something reads their code. You check every digit.</p></li>
+      <li><h3>Never read yours on a call you didn’t make</h3><p>If someone calls and asks for your code, hang up. They’re trying to pass it to someone else.</p></li>
+      <li><h3>One retry</h3><p>The code changes every 30 seconds. If it flipped while they were reading, have them read the new one. Two misses, hang up and call back.</p></li>
+      <li><h3>Call back on a number you trust</h3><p>Use the company directory or a number you’ve had for a while. Not one from the call, an email, a text or someone’s signature.</p></li>
     </ul>
   </div>
 </section>
 
-<footer class="band" aria-labelledby="h-foot">
-  <div class="wrap foot">
-    <h2 id="h-foot">Under the hood</h2>
-    <div class="cols">
-      <p>Standard TOTP (RFC 6238), same as most work sign-ins, so it works in Google Authenticator, Microsoft Authenticator and any other TOTP app. Remote setup uses post-quantum crypto only. Setup codes someone saves today won’t help them once quantum computers can break today’s public-key crypto.</p>
-      <dl>
-        <dt>Same room</dt><dd>160 random bits from the browser’s crypto.getRandomValues.</dd>
-        <dt>Remote</dt><dd>The starting page makes an ML-KEM-1024 key pair (FIPS 203). The other page uses the invite to wrap a fresh shared secret and sends back only the ciphertext. Both pages derive the 160-bit secret with HKDF-SHA-256. The secret itself never leaves either page.</dd>
-        <dt>ML-KEM code</dt><dd>mlkem-native v2.0.0 from the Linux Foundation’s Post-Quantum Cryptography Alliance, the same implementation AWS-LC uses. Its C code is proven memory-safe and free of integer overflow (CBMC). Compiled to a 26 KB WebAssembly module with no imports, so it can’t reach the network or the page. SHA-256 /*@WASMSHA@*/, reproducible from commit d1b2fe7 with clang 18.1.3.</dd>
-        <dt>Self-test</dt><dd>Every time the page loads it runs a known-answer test on ML-KEM-1024. If that fails, Remote stays off.</dd>
-        <dt>Check number</dt><dd>20 digits hashed from the invite and the reply. The reply can’t exist until the invite does, so nobody can tune a swapped code to match.</dd>
-        <dt>Settings</dt><dd>SHA-1, 6 digits, 30-second steps. Every authenticator app supports these.</dd>
-        <dt>Requests</dt><dd>None. The font and both libraries are built into this file, so it works offline too.</dd>
-        <dt>Storage</dt><dd>None. Erase clears the secret from the page, and closing the tab clears it from memory.</dd>
-        <dt>Backups</dt><dd>If your authenticator backs up to the cloud, the secret is only as safe as that account.</dd>
-        <dt>Source</dt><dd><a href="/*@REPO@*/">/*@REPOTEXT@*/</a>. Build it yourself and compare this file’s SHA-256 with the release.</dd>
-        <dt>This page</dt><dd>Only open it from a link you already trust, never one that shows up with an invite code. A fake copy could hand you a secret someone else already knows.</dd>
-      </dl>
-    </div>
-    <p class="credit">Bundled: mlkem-native v2.0.0 (Apache-2.0, ISC or MIT), qrcode-generator 1.4.4 by Kazuhiko Arase (MIT, unminified and byte-identical to the npm package), Space Grotesk by Florian Karsten (OFL).</p>
+<section class="sec habits-sec" aria-labelledby="h-habits">
+  <div class="wrap split">
+    <h2 id="h-habits">Good habits</h2>
+    <dl class="habits">
+      <dt>Skip video calls for setup</dt>
+      <dd>Use Remote instead. Screen shares get recorded, and anyone who sees the QR code has your secret.</dd>
+      <dt>Keep it between two people</dt>
+      <dd>Never send the QR code or the key to anyone. Don’t use one code for a whole team either. All that proves is someone is on the team.</dd>
+      <dt>Redo it on your terms</dt>
+      <dd>Got a new phone? You start the new setup and you make the calls, then delete the old entry. If someone emails asking to redo Sixproof, especially around a payment, treat it as an attack.</dd>
+    </dl>
+  </div>
+</section>
+</main>
+
+<footer class="sec hood" id="hood" aria-labelledby="h-hood">
+  <div class="wrap">
+    <h2 id="h-hood">Under the hood</h2>
+    <p class="lead">Standard TOTP (RFC 6238), same as most work sign-ins, so it works in Google Authenticator, Microsoft Authenticator and any other TOTP app. Remote setup uses post-quantum crypto only. Setup codes someone saves today won’t help them once quantum computers can break today’s public-key crypto.</p>
+    <dl>
+      <dt>Same room</dt><dd>160 random bits from the browser’s crypto.getRandomValues.</dd>
+      <dt>Remote</dt><dd>The starting page makes an ML-KEM-1024 key pair (FIPS 203). The other page uses the invite to wrap a fresh shared secret and sends back only the ciphertext. Both pages derive the 160-bit secret with HKDF-SHA-256. The secret itself never leaves either page.</dd>
+      <dt>ML-KEM code</dt><dd>mlkem-native v2.0.0 from the Linux Foundation’s Post-Quantum Cryptography Alliance, the same implementation AWS-LC uses. Its C code is proven memory-safe and free of integer overflow (CBMC). Compiled to a 26 KB WebAssembly module with no imports, so it can’t reach the network or the page. SHA-256 /*@WASMSHA@*/, reproducible from commit d1b2fe7 with clang 18.1.3.</dd>
+      <dt>Self-test</dt><dd>Every time the page loads it runs a known-answer test on ML-KEM-1024. If that fails, Remote stays off.</dd>
+      <dt>Check number</dt><dd>20 digits hashed from the invite and the reply. The reply can’t exist until the invite does, so nobody can tune a swapped code to match.</dd>
+      <dt>Settings</dt><dd>SHA-1, 6 digits, 30-second steps. Every authenticator app supports these.</dd>
+      <dt>Requests</dt><dd>None. The font and both libraries are built into this file, so it works offline too.</dd>
+      <dt>Storage</dt><dd>None. Erase clears the secret from the page, and closing the tab clears it from memory.</dd>
+      <dt>Backups</dt><dd>If your authenticator backs up to the cloud, the secret is only as safe as that account.</dd>
+      <dt>Source</dt><dd><a href="/*@REPO@*/">/*@REPOTEXT@*/</a>. Build it yourself and compare this file’s SHA-256 with the release.</dd>
+      <dt>This page</dt><dd>Only open it from a link you already trust, never one that shows up with an invite code. A fake copy could hand you a secret someone else already knows.</dd>
+    </dl>
+    <p class="credit">Bundled: mlkem-native v2.0.0 (Apache-2.0, ISC or MIT), qrcode-generator 1.4.4 by Kazuhiko Arase (MIT, unminified and byte-identical to the npm package), Space Grotesk by Florian Karsten (OFL). QR Code is a registered trademark of DENSO WAVE INCORPORATED.</p>
   </div>
 </footer>
 
@@ -583,6 +627,12 @@ el.again.addEventListener('click', async () => {
   const keep = view === 'bad' || note === 'expired';
   if (mode === 'remote') startRemote(!keep); else await startRoom(!keep);
   if (!keep) el.them.focus();
+});
+$('cta').addEventListener('click', e => {
+  if (el.names.hidden || el.me.disabled) return;
+  e.preventDefault();
+  $('setup').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  (el.me.value.trim() ? el.them : el.me).focus({ preventScroll: true });
 });
 addEventListener('pagehide', () => { wipe(); seq++; view = 'gone'; note = ''; el.qr.innerHTML = ''; el.key.textContent = ''; el.out.value = ''; el.inp.value = ''; });
 addEventListener('pageshow', e => { if (e.persisted) render(); });
