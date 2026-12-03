@@ -28,6 +28,16 @@ h1,h2,h3,.code,.big,.plus{font-family:"Space Grotesk",system-ui,sans-serif;font-
 .top .wrap{display:grid;gap:10px 56px;align-items:end}
 h1{font-size:clamp(40px,6vw,56px);line-height:1.05;margin:0}
 .lede{margin:0;font-size:17px;max-width:64ch}
+.lede{font-size:clamp(18px,2vw,21px);font-weight:500}
+.intro{padding-top:0}
+.introgrid{display:grid;gap:20px 56px}
+.intro h2{font-size:22px;margin:0 0 8px}
+.intro p{margin:0 0 10px;max-width:62ch}
+.steps{margin:0;padding-left:1.25em}
+.steps li{margin:0 0 8px;padding-left:4px}
+.rule{margin-top:22px;background:var(--ink);color:var(--bg);border-radius:14px;padding:18px 22px}
+.rulehead{font:500 clamp(20px,2.4vw,26px)/1.2 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 6px!important}
+.rule p{margin:0;max-width:78ch}
 .stage{background:var(--green);color:var(--on)}
 .stage .wrap{display:grid;gap:clamp(28px,4vw,64px);align-items:center}
 .card{background:var(--card);color:var(--ink);border-radius:18px;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.1),0 22px 44px -28px rgba(0,36,18,.7)}
@@ -117,7 +127,7 @@ h3{font-size:19px;line-height:1.2;margin:0 0 4px}
 .foot .cols>p{margin:0;font-size:17px;max-width:52ch}
 .credit{font-size:13px;color:var(--mute);margin:32px 0 0}
 @media(min-width:600px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top .wrap{grid-template-columns:auto minmax(0,1fr)}}
+@media(min-width:860px){.introgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top .wrap{grid-template-columns:auto minmax(0,1fr)}}
 @media(min-width:880px){.stage .wrap{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
 @media(min-width:1080px){.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:420px){.names{padding:14px 14px 16px}.stub{padding:20px 14px 16px}.manual{padding:0 14px}.mode{margin:14px 14px 0}}
@@ -128,9 +138,33 @@ h3{font-size:19px;line-height:1.2;margin:0 0 4px}
 <header class="band top">
   <div class="wrap">
     <h1>Sixproof</h1>
-    <p class="lede">A six-digit code two people share, for the call that says the wire can’t wait. Set it up once, in the same room or from different states. After that, whoever is asking reads their code and you check it against yours.</p>
+    <p class="lede">Post-quantum safe, out-of-band mutual identification using the authenticator app of your choice.</p>
   </div>
 </header>
+
+<section class="band intro" aria-labelledby="h-intro">
+  <div class="wrap">
+    <div class="introgrid">
+      <div>
+        <h2 id="h-intro">What it’s for</h2>
+        <p>Your boss calls and needs a wire sent right now. Is that really your boss, or someone with a cloned voice and a spoofed number?</p>
+        <p>Sixproof sets the two of you up with a six-digit code that changes every 30 seconds. It lives in Google Authenticator, Microsoft Authenticator or whatever authenticator app you already use. If the caller can’t read you the right code, it isn’t them.</p>
+      </div>
+      <div>
+        <h2>How to use it</h2>
+        <ol class="steps">
+          <li><b>Set it up once.</b> In the same room, both phones scan the QR code below. In different places, pick Remote and trade setup codes.</li>
+          <li><b>When a call asks for money, access or an exception,</b> ask the caller for their Sixproof code.</li>
+          <li><b>Check it against your app.</b> Every digit has to match. If it doesn’t, hang up and call them back on a number you already have.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="rule" role="note">
+      <p class="rulehead">Whoever made the call reads the code. Whoever answered checks it.</p>
+      <p>Never read your code to someone who called you, no matter who they say they are. That’s the scam: they get your code, then read it to your boss as if they were you.</p>
+    </div>
+  </div>
+</section>
 
 <section class="band stage" aria-label="Make a shared code">
   <div class="wrap">
@@ -165,7 +199,7 @@ h3{font-size:19px;line-height:1.2;margin:0 0 4px}
 
       <div class="stub" id="qrwrap">
         <div class="qr idle" id="qr" role="img" aria-label="The QR code appears after both names are entered"></div>
-        <p class="qrcap" id="qrcap">Add both names to make the QR code.</p>
+        <p class="qrcap" id="qrcap">Enter both names to get the QR code.</p>
       </div>
       <details class="manual" id="manual" hidden>
         <summary>Can’t scan? Type the key instead</summary>
@@ -195,7 +229,7 @@ h3{font-size:19px;line-height:1.2;margin:0 0 4px}
       <p class="code" id="code">––– –––</p>
       <div class="bar" id="bar"><i id="fill"></i></div>
       <p class="tick" id="tick"></p>
-      <p class="hint" id="hint">The QR code and the number appear once both names are in.</p>
+      <p class="hint" id="hint">The QR code and the number show up once both names are in.</p>
       <div class="acts">
         <button class="btn solid" id="ok" type="button" hidden>I heard all 20. They match</button>
         <button class="btn" id="no" type="button" hidden>They don’t match</button>
@@ -212,16 +246,16 @@ h3{font-size:19px;line-height:1.2;margin:0 0 4px}
     <h2 id="h-call">On the call</h2>
     <div class="cols">
       <ol class="script">
-        <li><b>Caller</b><span>“It’s Dana. I need a wire out before 3. It can’t wait.”</span></li>
-        <li class="you"><b>You</b><span>“Sure. Read me your Sixproof code.”</span></li>
+        <li><b>Caller</b><span>“Hey, it’s Dana. I need a wire out before 3.”</span></li>
+        <li class="you"><b>You</b><span>“Okay. Read me your Sixproof code.”</span></li>
         <li><b>Caller</b><span>“Four eight two, nine one three.”</span></li>
-        <li class="you"><b>You</b><span>Check your app. Every digit matches: go ahead. Anything else: “I’ll call you right back,” then dial Dana from the company directory.</span></li>
+        <li class="you"><b>You</b><span>Check your app. If it matches, go ahead. If it doesn’t, say you’ll call back, hang up, and dial Dana from the company directory.</span></li>
       </ol>
       <ul class="rules">
-        <li><h3>The caller reads, you check</h3><p>Whoever placed the call and wants something reads their code. You compare every digit.</p></li>
-        <li><h3>Read yours only on a call you placed</h3><p>If someone calls you and asks for your code, hang up. They’re repeating it to someone else.</p></li>
-        <li><h3>One retry, then call back</h3><p>Codes change every 30 seconds, so one miss can be bad timing. Two misses: hang up and call back.</p></li>
-        <li><h3>Call back from the directory</h3><p>Use the company directory or a number you’ve had for months. Not one from the call, the email, the text or a signature.</p></li>
+        <li><h3>Caller reads, you check</h3><p>The person who placed the call and wants something reads their code. You check every digit.</p></li>
+        <li><h3>Never read yours on a call you didn’t make</h3><p>If someone calls and asks for your code, hang up. They’re trying to pass it to someone else.</p></li>
+        <li><h3>One retry</h3><p>The code changes every 30 seconds. If it flipped while they were reading, have them read the new one. Two misses, hang up and call back.</p></li>
+        <li><h3>Call back on a number you trust</h3><p>Use the company directory or a number you’ve had for a while. Not one from the call, an email, a text or someone’s signature.</p></li>
       </ul>
     </div>
   </div>
@@ -231,31 +265,31 @@ h3{font-size:19px;line-height:1.2;margin:0 0 4px}
   <div class="wrap">
     <h2 id="h-setup">Setting it up</h2>
     <ul class="four">
-      <li><h3>Same room: scan one screen</h3><p>Both phones scan the QR here and nothing gets sent. On a video call, use Remote instead. Screens get recorded.</p></li>
-      <li><h3>Remote: swap codes, then two calls</h3><p>Send the setup codes any way you like. Then each of you calls the other from the company directory. Whoever answers reads the check number; whoever dialed checks it.</p></li>
-      <li><h3>Keep it between two people</h3><p>Never send the QR or the typed key; those are the secret. Skip team codes too. They prove someone is on the team, not who.</p></li>
-      <li><h3>Redo it on your terms</h3><p>New phone? Start a fresh setup yourself, make the calls yourself, and delete the old entry. A “let’s redo Sixproof” message, especially near a payment, is the attack.</p></li>
+      <li><h3>Same room</h3><p>Both phones scan the QR code on this page. Nothing gets sent anywhere. Don’t do it over a video call, use Remote for that. Screen shares get recorded.</p></li>
+      <li><h3>Remote</h3><p>One of you starts and sends an invite code, the other pastes it and sends back a reply. Email or chat is fine for those. Then call each other from the company directory and read the 20-digit check number. Whoever answers reads it, whoever called checks it.</p></li>
+      <li><h3>Keep it between two people</h3><p>Never send the QR code or the key to anyone. Don’t use one code for a whole team either. All that proves is someone is on the team.</p></li>
+      <li><h3>Redo it on your terms</h3><p>Got a new phone? You start the new setup and you make the calls, then delete the old entry. If someone emails asking to redo Sixproof, especially around a payment, treat it as an attack.</p></li>
     </ul>
   </div>
 </section>
 
 <footer class="band" aria-labelledby="h-foot">
   <div class="wrap foot">
-    <h2 id="h-foot">What’s in the code</h2>
+    <h2 id="h-foot">Under the hood</h2>
     <div class="cols">
-      <p>A standard time-based one-time password (RFC 6238), the same kind your work sign-in uses. It works in Google Authenticator, Microsoft Authenticator and any other TOTP app. Remote setup uses only post-quantum cryptography, so codes someone records today stay useless to a future quantum computer.</p>
+      <p>Standard TOTP (RFC 6238), same as most work sign-ins, so it works in Google Authenticator, Microsoft Authenticator and any other TOTP app. Remote setup uses post-quantum crypto only. Setup codes someone saves today won’t help them once quantum computers can break today’s public-key crypto.</p>
       <dl>
-        <dt>Same room</dt><dd>160 random bits from your browser’s crypto.getRandomValues</dd>
-        <dt>Remote</dt><dd>The starting page makes an ML-KEM-1024 key pair (FIPS 203). The other page uses that invite to wrap a fresh shared secret, and the reply carries only the ciphertext. Both pages derive the 160-bit secret with HKDF-SHA-256. The secret never travels.</dd>
-        <dt>ML-KEM code</dt><dd>mlkem-native v2.0.0 from the Linux Foundation’s Post-Quantum Cryptography Alliance, the implementation AWS-LC ships. Its C code is machine-proved memory-safe and free of integer overflow (CBMC). Compiled to a 26 KB WebAssembly module that imports nothing, so it can’t reach the network or the page. SHA-256 /*@WASMSHA@*/, reproducible from commit d1b2fe7 with clang 18.1.3.</dd>
-        <dt>Self-test</dt><dd>Before Remote turns on, the page runs a known-answer test of ML-KEM-1024. If it fails, Remote stays off.</dd>
-        <dt>Check number</dt><dd>20 digits hashed from the invite and the reply. A reply can only be made after its invite exists, so a swapped code can’t be tuned to match.</dd>
-        <dt>Settings</dt><dd>SHA-1, 6 digits, 30-second steps, the defaults every app reads</dd>
-        <dt>Requests</dt><dd>None. The font and both libraries are inside this file, so it also works offline</dd>
-        <dt>Storage</dt><dd>None. Erase removes the secret from the page; closing the tab clears it from memory</dd>
-        <dt>Backups</dt><dd>If an authenticator syncs to the cloud, the secret is as safe as that account</dd>
-        <dt>Source</dt><dd><a href="/*@REPO@*/">/*@REPOTEXT@*/</a>. Build it yourself and compare the SHA-256 of this file with the release.</dd>
-        <dt>This page</dt><dd>Open it from a link you already trust, never from one that arrives with an invite code. A fake copy could hand out a secret someone else knows.</dd>
+        <dt>Same room</dt><dd>160 random bits from the browser’s crypto.getRandomValues.</dd>
+        <dt>Remote</dt><dd>The starting page makes an ML-KEM-1024 key pair (FIPS 203). The other page uses the invite to wrap a fresh shared secret and sends back only the ciphertext. Both pages derive the 160-bit secret with HKDF-SHA-256. The secret itself never leaves either page.</dd>
+        <dt>ML-KEM code</dt><dd>mlkem-native v2.0.0 from the Linux Foundation’s Post-Quantum Cryptography Alliance, the same implementation AWS-LC uses. Its C code is proven memory-safe and free of integer overflow (CBMC). Compiled to a 26 KB WebAssembly module with no imports, so it can’t reach the network or the page. SHA-256 /*@WASMSHA@*/, reproducible from commit d1b2fe7 with clang 18.1.3.</dd>
+        <dt>Self-test</dt><dd>Every time the page loads it runs a known-answer test on ML-KEM-1024. If that fails, Remote stays off.</dd>
+        <dt>Check number</dt><dd>20 digits hashed from the invite and the reply. The reply can’t exist until the invite does, so nobody can tune a swapped code to match.</dd>
+        <dt>Settings</dt><dd>SHA-1, 6 digits, 30-second steps. Every authenticator app supports these.</dd>
+        <dt>Requests</dt><dd>None. The font and both libraries are built into this file, so it works offline too.</dd>
+        <dt>Storage</dt><dd>None. Erase clears the secret from the page, and closing the tab clears it from memory.</dd>
+        <dt>Backups</dt><dd>If your authenticator backs up to the cloud, the secret is only as safe as that account.</dd>
+        <dt>Source</dt><dd><a href="/*@REPO@*/">/*@REPOTEXT@*/</a>. Build it yourself and compare this file’s SHA-256 with the release.</dd>
+        <dt>This page</dt><dd>Only open it from a link you already trust, never one that shows up with an invite code. A fake copy could hand you a secret someone else already knows.</dd>
       </dl>
     </div>
     <p class="credit">Bundled: mlkem-native v2.0.0 (Apache-2.0, ISC or MIT), qrcode-generator 1.4.4 by Kazuhiko Arase (MIT, unminified and byte-identical to the npm package), Space Grotesk by Florian Karsten (OFL).</p>
@@ -362,10 +396,10 @@ function render() {
     el.qr.innerHTML = ''; el.key.textContent = ''; el.acct.textContent = '';
     const bad = view === 'bad', exp = note === 'expired';
     el.big.textContent = bad ? 'Stopped' : exp ? 'Expired' : 'Erased';
-    el.gonep.textContent = bad ? 'The check numbers didn’t match, so a code was changed on the way. Nothing was kept. Start over, and send the codes a different way this time.'
-      : exp ? 'Setup codes last an hour. Start over when you’re both ready.'
-      : note === 'auto' ? 'Erased after 10 minutes. Make another if you still need one.'
-      : 'The secret now exists only in the authenticator apps that scanned it.';
+    el.gonep.textContent = bad ? 'The check numbers didn’t match, which means a code got changed somewhere along the way. Nothing was saved. Start over and send the codes a different way.'
+      : exp ? 'Setup codes only last an hour. Start over when you’re both ready.'
+      : note === 'auto' ? 'Erased after 10 minutes. Make a new one if you still need it.'
+      : 'Now the secret only lives in the authenticator apps that scanned it.';
     el.again.textContent = bad || exp ? 'Start over' : 'Make another';
     el.lbl.textContent = el.big.textContent;
     el.hint.textContent = bad ? 'Don’t use anything from that attempt.' : 'Nothing is left on this page. Closing the tab clears it from memory too.';
@@ -374,19 +408,19 @@ function render() {
   }
   if (view === 'pick') {
     el.lbl.textContent = 'Remote setup';
-    el.hint.textContent = 'One of you starts and sends an invite code. The other pastes it and sends back a reply. Both pages then work out the same secret, and it never travels.';
+    el.hint.textContent = 'One of you starts and sends an invite code. The other pastes it and sends a reply. Both pages end up with the same secret without it ever being sent.';
   } else if (view === 'invite') {
     el.lbl.textContent = 'Waiting for their reply';
-    el.hint.textContent = 'Send your invite code to ' + n + ', then paste their reply code here. Keep this tab open until you do.';
+    el.hint.textContent = 'Send your invite code to ' + n + ', then paste their reply here. Leave this tab open until you do.';
   } else if (view === 'join') {
     el.lbl.textContent = 'Waiting for the invite';
-    el.hint.textContent = 'Paste the invite code ' + n + ' sent you. Only go ahead if you expected it. If it came with a request to redo Sixproof, call ' + n + ' from the company directory first.';
+    el.hint.textContent = 'Paste the invite code ' + n + ' sent you. Only do this if you were expecting it. If it showed up with a request to redo Sixproof, call ' + n + ' from the company directory first.';
   } else if (view === 'check') {
     el.lbl.textContent = 'Check number';
     setCode(X.pending.sas);
     el.hint.textContent = (X.role === 'R' ? 'Send your reply code back to ' + n + '. Then c' : 'C') +
-      'all ' + n + ' from the company directory and have them read you all 20 digits. Check every one. ' + (n === 'them' ? 'They' : n) +
-      ' will also call you the same way, and on that call you read them.';
+      'all ' + n + ' from the company directory and have them read you all 20 digits. Check every one. Then ' +
+      (n === 'them' ? 'they call' : n + ' calls') + ' you back the same way, and you read them.';
   } else if (S) {
     const lab = label();
     ready = !!lab;
@@ -404,16 +438,16 @@ function render() {
       el.acct.textContent = ISSUER + ': ' + lab;
       el.lbl.textContent = remote ? 'Your phone should show' : 'Both phones should show';
       el.hint.textContent = remote
-        ? 'Scan it. Your phone and this page must show the same six digits. Then erase it from this page.'
-        : 'Scan with both phones, then compare. When all three numbers match, erase it from this page.';
+        ? 'Scan it. Your phone and this page should show the same six digits. Then erase it from this page.'
+        : 'Scan it with both phones and compare. If all three match, erase it from this page.';
     } else {
       el.manual.open = false; el.key.textContent = ''; el.acct.textContent = '';
       el.qr.classList.add('idle');
       el.qr.innerHTML = idleQR();
       el.qr.setAttribute('aria-label', 'The QR code appears after both names are entered');
-      el.qrcap.textContent = 'Add both names to make the QR code.';
+      el.qrcap.textContent = 'Enter both names to get the QR code.';
       el.lbl.textContent = 'Waiting for names';
-      el.hint.textContent = 'The QR code and the number appear once both names are in.';
+      el.hint.textContent = 'The QR code and the number show up once both names are in.';
     }
   }
   tick();
@@ -543,7 +577,7 @@ el.done.addEventListener('click', () => erase(''));
 el.fresh.addEventListener('click', async () => {
   if (mode === 'remote') { startRemote(false); return; }
   await startRoom(false);
-  if (ready) el.hint.textContent = 'New secret made. If anyone scanned the old one, delete that entry from their app.';
+  if (ready) el.hint.textContent = 'New secret made. If anyone scanned the old one, delete it from their app.';
 });
 el.again.addEventListener('click', async () => {
   const keep = view === 'bad' || note === 'expired';
