@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Browser end-to-end test of dist/index.html (run `python3 build.py` first).
+
+Checks: same-room QR decodes and its live code matches an independent TOTP; remote setup
+between two browsers gives the same check number, QR secret and live code; a swapped code
+gives a different check number; damaged codes are caught; no console errors, no CSP
+violations, no network requests beyond the page itself; no sideways scroll at 400/720 px.
+
+    pip install playwright==1.63.0 opencv-python-headless==5.0.0.93 numpy==2.5.3
+    CHROME=/usr/bin/google-chrome python3 test/e2e.py
+"""
+import base64, functools, hashlib, hmac, http.server, os, struct, sys, threading, time, urllib.parse
+from pathlib import Path
+
+import cv2
+from playwright.sync_api import sync_playwright
+
+DIST = Path(__file__).resolve().parent.parent / "dist"
+failures = []
+
+
+def check(cond, msg):
+    print(("ok    " if cond else "FAIL  ") + msg)
+    if not cond:
+        failures.append(msg)
+
+
+def totp(secret_b32, t):
+    key = base64.b32decode(secret_b32 + "=" * (-len(secret_b32) % 8))
+    h = hmac.new(key, struct.pack(">Q", int(t) // 30), hashlib.sha1).digest()
+    o = h[-1] & 15
+    return "%06d" % ((struct.unpack(">I", h[o:o + 4])[0] & 0x7FFFFFFF) % 1000000)
+
+
+def qr(page, path):
+    page.locator("#qr").screenshot(path=path)
+    data, _, _ = cv2.QRCodeDetector().detectAndDecode(cv2.imread(path))
+    u = urllib.parse.urlparse(data)
+    return urllib.parse.unquote(u.path), urllib.parse.parse_qs(u.query)["secret"][0]
+
+
+def code_now(page, secret):
+    shown = page.inner_text("#code").replace(" ", "")
+    now = time.time()
+    return shown in (totp(secret, now), totp(secret, now - 2))
+
+
+def main():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+    handler = functools.partial(Quiet, directory=str(DIST))
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{srv.server_address[1]}/index.html"
+    errors, requests, tmp = [], set(), Path(os.environ.get("TMPDIR", "/tmp"))
+
+    with sync_playwright() as p:
+        exe = os.environ.get("CHROME")
+        browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+
+        def page(w=1280, h=900, scheme="light"):
+            pg = browser.new_page(viewport={"width": w, "height": h}, color_scheme=scheme)
+            pg.on("pageerror", lambda e: errors.append(str(e)))
+            pg.on("console", lambda m: m.type in ("error", "warning") and "favicon" not in m.text and errors.append(m.text))
+            pg.on("request", lambda r: requests.add(r.url.split("?")[0]))
+            pg.goto(url)
+            pg.wait_for_function("!document.getElementById('mRemote').disabled", timeout=5000)
+            return pg
+
+        a, b = page(), page()
+
+        # Same room
+        a.fill("#me", "Chris"); a.fill("#them", "Dana"); a.wait_for_timeout(300)
+        label, secret = qr(a, str(tmp / "sp_room.png"))
+        check(label.startswith("/Sixproof:Chris + Dana, "), f"same-room QR label {label!r}")
+        check(code_now(a, secret), "same-room page code matches independent TOTP")
+        check(a.evaluate("['S','X','el','b32','makeInvite','KEM','W'].filter(k => k in window)") == [], "nothing leaks to window")
+
+        # Remote: Chris starts, Dana joins
+        a.click("#mRemote"); a.click("#startBtn"); a.wait_for_timeout(300)
+        invite = a.input_value("#out")
+        check(invite.startswith("SP1I-") and len(invite) == 2101, "invite code format")
+        b.fill("#me", "Dana"); b.fill("#them", "Chris"); b.click("#mRemote"); b.click("#joinBtn")
+        b.fill("#inp", "From Chris:\n\n" + "\n".join(invite[i:i + 76] for i in range(0, len(invite), 76)) + "\n\n-- \nChris")
+        b.wait_for_timeout(400)
+        reply, sas_b = b.input_value("#out"), b.inner_text("#code").split()
+        check(reply.startswith("SP1R-"), "reply code format (invite survived email wrapping)")
+
+        for name, value, want in [("own code", invite, "your own code"),
+                                  ("truncated", reply[:1200], "cut off"),
+                                  ("one char changed", reply[:900] + ("x" if reply[900] != "x" else "y") + reply[901:], "changed or damaged")]:
+            a.fill("#inp", value); a.wait_for_timeout(250)
+            check(want in a.inner_text("#err"), f"starter pastes {name}: caught")
+
+        a.fill("#inp", reply); a.wait_for_timeout(400)
+        sas_a = a.inner_text("#code").split()
+        check(len(sas_a) == 4 and sas_a == sas_b, f"both sides show the same check number {' '.join(sas_a)}")
+
+        m = page(); m.click("#mRemote"); m.click("#startBtn"); m.wait_for_timeout(300)
+        d = page(); d.click("#mRemote"); d.click("#joinBtn"); d.fill("#inp", m.input_value("#out")); d.wait_for_timeout(400)
+        check(d.inner_text("#code").split() != sas_a, "swapped invite gives a different check number")
+
+        a.click("#ok"); b.click("#ok"); a.wait_for_timeout(600); b.wait_for_timeout(600)
+        _, sa = qr(a, str(tmp / "sp_a.png")); _, sb = qr(b, str(tmp / "sp_b.png"))
+        check(sa == sb, "both QR codes carry the same secret")
+        check(code_now(a, sa) and code_now(b, sb), "both live codes match independent TOTP")
+
+        # Layout
+        for w, scheme in [(400, "dark"), (720, "light")]:
+            n = page(w, 900, scheme)
+            check(n.evaluate("document.documentElement.scrollWidth") <= w, f"no sideways scroll at {w}px {scheme}")
+
+        browser.close()
+    srv.shutdown()
+
+    check(not errors, f"no console errors or CSP violations {errors[:3]}")
+    check(requests == {url}, f"only request is the page itself {sorted(requests - {url})}")
+    print("\n" + ("PASS" if not failures else f"{len(failures)} FAILED"))
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install clang 18.1.3 and wasm-ld
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang-18 lld-18
+
+      - name: Rebuild the ML-KEM module from pinned source and compare with the committed hash
+        run: wasm/build.sh
+
+      - name: Unit tests (TOTP vectors, protocol, tamper cases)
+        run: node test/core.test.mjs
+
+      - name: Cross-check ML-KEM-1024 against kyber-py
+        run: |
+          pip install kyber-py==1.2.0
+          node test/kat.mjs 100 | python test/kat_crosscheck.py
+
+      - name: Build the page
+        run: python build.py
+
+      - name: Browser end-to-end test
+        run: |
+          pip install playwright==1.63.0 opencv-python-headless==5.0.0.93 numpy==2.5.3
+          CHROME="$(command -v google-chrome)" python test/e2e.py

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<!--@CSP@-->
+<title>Sixproof</title>
+<style>
+/* VOICE work tool: calm, certain, no theatre
+   IDEA a two-part ticket stub both phones scan, then the matching number
+   PICTURE the card (names, QR or code swap) beside the live number: check number, then six-digit code
+   COLOUR white ground, ink #0b0b10, signal green band #00a862, mist #eafaf2; night #07130d
+   TYPE Space Grotesk 500 (embedded) display + system text face
+   LAYOUT title across the top; green band with card left, number right; phone stacks title, card, number */
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:500;font-display:swap;src:url(data:font/woff2;base64,/*@FONT@*/) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e8f4ed);--mute:light-dark(#4b525a,#a3baad);--line:light-dark(#dbe4de,#1e3829);--green:light-dark(#00a862,#00a05d);--gtext:light-dark(#007a47,#4fd896);--on:#04120b;--card:light-dark(#fff,#0c1d14);--mist:light-dark(#eafaf2,#0a1a12);--seg:light-dark(#eafaf2,#07130d);--segon:light-dark(#fff,#1b3a2a);--err:light-dark(#b42318,#ff8f85)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;overflow-x:clip}
+h1,h2,h3,.code,.big,.plus{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;letter-spacing:-.02em}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.top{padding-bottom:clamp(20px,3vw,36px)}
+.top .wrap{display:grid;gap:10px 56px;align-items:end}
+h1{font-size:clamp(40px,6vw,56px);line-height:1.05;margin:0}
+.lede{margin:0;font-size:17px;max-width:64ch}
+.stage{background:var(--green);color:var(--on)}
+.stage .wrap{display:grid;gap:clamp(28px,4vw,64px);align-items:center}
+.card{background:var(--card);color:var(--ink);border-radius:18px;position:relative;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.1),0 22px 44px -28px rgba(0,36,18,.7)}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 20px 0;padding:4px;background:var(--seg);border-radius:12px}
+.mode button{font:600 15px system-ui,-apple-system,"Segoe UI",sans-serif;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--segon);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.mode button:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.names{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:end;padding:16px 20px 18px}
+label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--mute)}
+input,textarea{font:16px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;width:100%}
+textarea{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:none;height:84px;word-break:break-all}
+textarea[readonly]{background:var(--mist);border-color:transparent}
+input:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 32%,transparent)}
+.plus{font-size:24px;line-height:46px;color:var(--mute)}
+.stub{border-top:2px dashed var(--line);padding:22px 20px 20px;position:relative}
+.stub::before,.stub::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--green)}
+.stub::before{left:-11px}
+.stub::after{right:-11px}
+.qr{background:#fff;color:#000;border-radius:10px;aspect-ratio:1;width:100%;max-width:330px;margin:0 auto;border:1px solid var(--line);overflow:hidden}
+.qr.idle{background:var(--mist);color:var(--line)}
+.qr svg{width:100%;height:100%;display:block}
+.qrcap{text-align:center;margin:12px 0 0;font-size:15px;color:var(--mute)}
+.qrcap b{color:var(--ink);font-weight:600}
+.remote{display:flex;flex-direction:column;gap:20px}
+.remote.joiner #inBlk{order:-1}
+.pick{display:grid;gap:10px}
+.choice{display:grid;gap:2px;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;min-height:64px}
+.choice b{font-size:16px;font-weight:600}
+.choice span{color:var(--mute)}
+.choice:hover{border-color:var(--green)}
+.choice:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.blk{display:grid;gap:8px}
+.blab{margin:0;font-size:13px;font-weight:600;color:var(--mute)}
+.note{margin:0;font-size:14px;color:var(--mute)}
+.err{margin:0;font-size:14px;color:var(--err)}
+.err:empty{display:none}
+.manual{border-top:1px solid var(--line);padding:0 20px}
+.manual summary{cursor:pointer;min-height:50px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;list-style:none}
+.manual summary::-webkit-details-marker{display:none}
+.manual summary::after{content:"+";margin-left:auto;font:500 22px "Space Grotesk",sans-serif}
+.manual[open] summary::after{content:"\2013"}
+.manual summary:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:6px}
+.key{display:block;font:500 17px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.03em;overflow-wrap:anywhere}
+.spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 18px;font-size:14px;margin:14px 0 18px}
+.spec dt{color:var(--mute)}
+.spec dd{margin:0}
+.erased{padding:26px 22px 26px}
+.big{font-size:34px;line-height:1.05;margin:0 0 8px}
+.erased p{margin:0 0 18px}
+.check{display:grid;gap:10px;align-content:center}
+.lbl{margin:0;font-weight:600;font-size:17px}
+.code{margin:0;font-size:clamp(64px,10vw,116px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code.sas{display:grid;grid-template-columns:repeat(2,max-content);gap:.08em .45em;font-size:clamp(40px,6vw,72px);line-height:1.05}
+.check.off .code{opacity:.4}
+.bar{height:8px;border-radius:8px;background:rgba(4,18,11,.18);overflow:hidden;max-width:520px}
+.bar i{display:block;height:100%;background:var(--on);transform-origin:left;transition:transform .25s linear}
+.tick{margin:0;font-size:15px;font-variant-numeric:tabular-nums;min-height:1.55em}
+.hint{margin:8px 0 0;max-width:50ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.acts:not(:has(button:not([hidden]))){display:none}
+.btn{font:600 16px system-ui,-apple-system,"Segoe UI",sans-serif;min-height:46px;padding:0 20px;border-radius:999px;cursor:pointer;border:1.5px solid var(--on);background:transparent;color:var(--on)}
+.btn.solid{background:var(--on);color:#fff}
+.btn:hover:not(:disabled){filter:brightness(1.25)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.card .btn{border-color:var(--line);color:var(--ink);justify-self:start}
+.card .btn.solid{background:var(--green);border-color:var(--green);color:var(--on)}
+.card .btn:focus-visible{outline-color:var(--green)}
+.fine{font-size:13px;margin:0}
+h2{font-size:clamp(30px,4vw,40px);line-height:1.05;margin:0 0 24px}
+h3{font-size:19px;line-height:1.2;margin:0 0 4px}
+.cols{display:grid;gap:32px 64px}
+.script{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.script li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:17px}
+.script b{font-weight:600}
+.script .you b{color:var(--gtext)}
+.rules,.four{list-style:none;margin:0;padding:0;display:grid;gap:22px 36px}
+.rules p,.four p{margin:0}
+.setup{background:var(--mist)}
+.four li{border-top:1px solid var(--ink);padding-top:14px}
+.foot dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 22px;margin:0}
+.foot dt{font-weight:600}
+.foot dd{margin:0;overflow-wrap:anywhere}
+.foot a{color:var(--gtext)}
+.foot .cols>p{margin:0;font-size:17px;max-width:52ch}
+.credit{font-size:13px;color:var(--mute);margin:32px 0 0}
+@media(min-width:600px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:860px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top .wrap{grid-template-columns:auto minmax(0,1fr)}}
+@media(min-width:880px){.stage .wrap{grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
+@media(min-width:1080px){.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.names{padding:14px 14px 16px}.stub{padding:20px 14px 16px}.manual{padding:0 14px}.mode{margin:14px 14px 0}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <h1>Sixproof</h1>
+    <p class="lede">A six-digit code two people share, for the call that says the wire can’t wait. Set it up once, in the same room or from different states. After that, whoever is asking reads their code and you check it against yours.</p>
+  </div>
+</header>
+
+<section class="band stage" aria-label="Make a shared code">
+  <div class="wrap">
+    <div class="card">
+      <div class="mode" role="group" aria-label="Where are you">
+        <button type="button" id="mRoom" aria-pressed="true">Same room</button>
+        <button type="button" id="mRemote" aria-pressed="false">Remote</button>
+      </div>
+      <div class="names" id="names">
+        <label for="me">Your name<input id="me" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Jordan"></label>
+        <span class="plus" aria-hidden="true">+</span>
+        <label for="them">Their name<input id="them" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Dana"></label>
+      </div>
+
+      <div class="stub remote" id="remote" hidden>
+        <div class="pick" id="pick">
+          <button class="choice" id="startBtn" type="button"><b>Start setup</b><span>You get an invite code to send them.</span></button>
+          <button class="choice" id="joinBtn" type="button"><b>I have an invite code</b><span>Paste it here and send back a reply.</span></button>
+        </div>
+        <div class="blk" id="outBlk" hidden>
+          <label for="out" id="outLab">Your invite code</label>
+          <textarea id="out" readonly spellcheck="false"></textarea>
+          <p class="note" id="outNote"></p>
+          <button class="btn" id="copyOut" type="button">Copy code</button>
+        </div>
+        <div class="blk" id="inBlk" hidden>
+          <label for="inp" id="inLab">Their reply code</label>
+          <textarea id="inp" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste the code that starts with SP1"></textarea>
+          <p class="err" id="err" role="alert"></p>
+        </div>
+      </div>
+
+      <div class="stub" id="qrwrap">
+        <div class="qr idle" id="qr" role="img" aria-label="The QR code appears after both names are entered"></div>
+        <p class="qrcap" id="qrcap">Add both names to make the QR code.</p>
+      </div>
+      <details class="manual" id="manual" hidden>
+        <summary>Can’t scan? Type the key instead</summary>
+        <code class="key" id="key"></code>
+        <dl class="spec">
+          <dt>Account</dt><dd id="acct"></dd>
+          <dt>Type</dt><dd>Time-based</dd>
+          <dt>Digits</dt><dd>6</dd>
+          <dt>Interval</dt><dd>30 seconds</dd>
+          <dt>Algorithm</dt><dd>SHA-1</dd>
+        </dl>
+      </details>
+      <div class="erased" id="erased" hidden>
+        <p class="big" id="big">Erased</p>
+        <p id="gonep">The secret now exists only in the authenticator apps that scanned it.</p>
+        <button class="btn solid" id="again" type="button">Make another</button>
+      </div>
+    </div>
+
+    <div class="check" id="check">
+      <p class="lbl" id="lbl">Waiting for names</p>
+      <p class="code" id="code">––– –––</p>
+      <div class="bar" id="bar"><i id="fill"></i></div>
+      <p class="tick" id="tick"></p>
+      <p class="hint" id="hint">The QR code and the number appear once both names are in.</p>
+      <div class="acts">
+        <button class="btn solid" id="ok" type="button" hidden>I heard all 20. They match</button>
+        <button class="btn" id="no" type="button" hidden>They don’t match</button>
+        <button class="btn solid" id="done" type="button" disabled>They match. Erase it</button>
+        <button class="btn" id="fresh" type="button">New secret</button>
+      </div>
+      <p class="fine" id="auto"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="h-call">
+  <div class="wrap">
+    <h2 id="h-call">On the call</h2>
+    <div class="cols">
+      <ol class="script">
+        <li><b>Caller</b><span>“It’s Dana. I need a wire out before 3. It can’t wait.”</span></li>
+        <li class="you"><b>You</b><span>“Sure. Read me your Sixproof code.”</span></li>
+        <li><b>Caller</b><span>“Four eight two, nine one three.”</span></li>
+        <li class="you"><b>You</b><span>Check your app. Every digit matches: go ahead. Anything else: “I’ll call you right back,” then dial Dana from the company directory.</span></li>
+      </ol>
+      <ul class="rules">
+        <li><h3>The caller reads, you check</h3><p>Whoever placed the call and wants something reads their code. You compare every digit.</p></li>
+        <li><h3>Read yours only on a call you placed</h3><p>If someone calls you and asks for your code, hang up. They’re repeating it to someone else.</p></li>
+        <li><h3>One retry, then call back</h3><p>Codes change every 30 seconds, so one miss can be bad timing. Two misses: hang up and call back.</p></li>
+        <li><h3>Call back from the directory</h3><p>Use the company directory or a number you’ve had for months. Not one from the call, the email, the text or a signature.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band setup" aria-labelledby="h-setup">
+  <div class="wrap">
+    <h2 id="h-setup">Setting it up</h2>
+    <ul class="four">
+      <li><h3>Same room: scan one screen</h3><p>Both phones scan the QR here and nothing gets sent. On a video call, use Remote instead. Screens get recorded.</p></li>
+      <li><h3>Remote: swap codes, then two calls</h3><p>Send the setup codes any way you like. Then each of you calls the other from the company directory. Whoever answers reads the check number; whoever dialed checks it.</p></li>
+      <li><h3>Keep it between two people</h3><p>Never send the QR or the typed key; those are the secret. Skip team codes too. They prove someone is on the team, not who.</p></li>
+      <li><h3>Redo it on your terms</h3><p>New phone? Start a fresh setup yourself, make the calls yourself, and delete the old entry. A “let’s redo Sixproof” message, especially near a payment, is the attack.</p></li>
+    </ul>
+  </div>
+</section>
+
+<footer class="band" aria-labelledby="h-foot">
+  <div class="wrap foot">
+    <h2 id="h-foot">What’s in the code</h2>
+    <div class="cols">
+      <p>A standard time-based one-time password (RFC 6238), the same kind your work sign-in uses. It works in Google Authenticator, Microsoft Authenticator and any other TOTP app. Remote setup uses only post-quantum cryptography, so codes someone records today stay useless to a future quantum computer.</p>
+      <dl>
+        <dt>Same room</dt><dd>160 random bits from your browser’s crypto.getRandomValues</dd>
+        <dt>Remote</dt><dd>The starting page makes an ML-KEM-1024 key pair (FIPS 203). The other page uses that invite to wrap a fresh shared secret, and the reply carries only the ciphertext. Both pages derive the 160-bit secret with HKDF-SHA-256. The secret never travels.</dd>
+        <dt>ML-KEM code</dt><dd>mlkem-native v2.0.0 from the Linux Foundation’s Post-Quantum Cryptography Alliance, the implementation AWS-LC ships. Its C code is machine-proved memory-safe and free of integer overflow (CBMC). Compiled to a 26 KB WebAssembly module that imports nothing, so it can’t reach the network or the page. SHA-256 /*@WASMSHA@*/, reproducible from commit d1b2fe7 with clang 18.1.3.</dd>
+        <dt>Self-test</dt><dd>Before Remote turns on, the page runs a known-answer test of ML-KEM-1024. If it fails, Remote stays off.</dd>
+        <dt>Check number</dt><dd>20 digits hashed from the invite and the reply. A reply can only be made after its invite exists, so a swapped code can’t be tuned to match.</dd>
+        <dt>Settings</dt><dd>SHA-1, 6 digits, 30-second steps, the defaults every app reads</dd>
+        <dt>Requests</dt><dd>None. The font and both libraries are inside this file, so it also works offline</dd>
+        <dt>Storage</dt><dd>None. Erase removes the secret from the page; closing the tab clears it from memory</dd>
+        <dt>Backups</dt><dd>If an authenticator syncs to the cloud, the secret is as safe as that account</dd>
+        <dt>Source</dt><dd><a href="/*@REPO@*/">/*@REPOTEXT@*/</a>. Build it yourself and compare the SHA-256 of this file with the release.</dd>
+        <dt>This page</dt><dd>Open it from a link you already trust, never from one that arrives with an invite code. A fake copy could hand out a secret someone else knows.</dd>
+      </dl>
+    </div>
+    <p class="credit">Bundled: mlkem-native v2.0.0 (Apache-2.0, ISC or MIT), qrcode-generator 1.4.4 by Kazuhiko Arase (MIT, unminified and byte-identical to the npm package), Space Grotesk by Florian Karsten (OFL).</p>
+  </div>
+</footer>
+
+<script>
+/*@QRLIB@*/
+</script>
+<script>
+(() => {
+'use strict';
+// mlkem-native v2.0.0, ML-KEM-1024, compiled to WebAssembly (see build notes in the footer).
+const MLKEM_WASM_B64 = '/*@WASM@*/';
+/*@CORE@*/
+
+// ---- Page ---------------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const ISSUER = 'Sixproof', LIFE = 10 * 60 * 1000, WAIT = 60 * 60 * 1000;
+const el = {};
+for (const k of ['mRoom','mRemote','me','them','names','remote','pick','startBtn','joinBtn','outBlk','outLab','out','outNote','copyOut','inBlk','inLab','inp','err','qrwrap','qr','qrcap','manual','key','acct','erased','big','gonep','again','check','lbl','code','bar','fill','tick','hint','ok','no','done','fresh','auto']) el[k] = $(k);
+
+// mode: room | remote.  view: live | pick | invite | join | check | gone | bad
+let mode = 'room', view = 'live', note = '', S = null, X = null, ready = false, busy = false, seq = 0;
+
+function idleQR() {
+  let s = 11, p = '';
+  for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) {
+    s = s * 16807 % 2147483647;
+    if (s % 100 < 40) p += 'M' + x + ',' + y + 'h1v1h-1z';
+  }
+  return '<svg viewBox="-3 -3 35 35" aria-hidden="true"><path d="' + p + '" fill="currentColor"/></svg>';
+}
+
+function drawQR(text) {
+  const q = qrcode(0, 'M');
+  q.addData(text);
+  q.make();
+  const n = q.getModuleCount(), w = n + 8;
+  let p = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) p += 'M' + x + ',' + y + 'h1v1h-1z';
+  return '<svg viewBox="-4 -4 ' + w + ' ' + w + '" shape-rendering="crispEdges"><rect x="-4" y="-4" width="' + w + '" height="' + w + '" fill="#fff"/><path d="' + p + '" fill="#000"/></svg>';
+}
+
+function wipeS() { if (S) { S.bytes.fill(0); S.secret = ''; S.ck = null; } S = null; }
+function wipeX() {
+  if (X) {
+    if (X.dk) X.dk.fill(0);
+    if (X.pending) X.pending.secret.fill(0);
+    X.dk = null; X.pending = null;
+  }
+  X = null;
+}
+function wipe() { wipeS(); wipeX(); ready = false; }
+
+async function useSecret(bytes) {
+  S = { bytes, secret: b32(bytes), ck: await importKey(bytes), born: Date.now(), ctr: -1 };
+}
+
+function who() { return cleanName(el.them.value) || 'them'; }
+function label() {
+  const a = cleanName(el.me.value), b = cleanName(el.them.value);
+  if (!a || !b) return '';
+  return a + ' + ' + b + ', ' + new Date().toLocaleString('en-US', { month: 'short', year: 'numeric' });
+}
+function joiner() { return X ? X.role === 'R' : view === 'join'; }
+
+function setCode(groups) {
+  el.code.classList.toggle('sas', groups.length > 2);
+  if (groups.length > 2) el.code.replaceChildren(...groups.map(g => { const s = document.createElement('span'); s.textContent = g; return s; }));
+  else el.code.textContent = groups.join(' ');
+}
+
+function render() {
+  const live = view === 'live', over = view === 'gone' || view === 'bad', remote = mode === 'remote', n = who();
+  el.mRoom.setAttribute('aria-pressed', String(!remote));
+  el.mRemote.setAttribute('aria-pressed', String(remote));
+  el.names.hidden = over;
+  el.remote.hidden = !remote || live || over;
+  el.qrwrap.hidden = !live;
+  el.erased.hidden = !over;
+  el.pick.hidden = view !== 'pick';
+  el.outBlk.hidden = !(X && (view === 'invite' || view === 'check'));
+  el.inBlk.hidden = !(view === 'invite' || view === 'join' || view === 'check');
+  el.remote.classList.toggle('joiner', joiner());
+  if (el.out.value !== (X ? X.code : '')) el.out.value = X ? X.code : '';
+  if (X) {
+    el.outLab.textContent = X.role === 'I' ? 'Your invite code' : 'Your reply code';
+    el.outNote.textContent = X.role === 'I' ? 'Send it to ' + n + ' by email, text or chat. It isn’t secret.' : 'Send it back to ' + n + '. It isn’t secret either.';
+  }
+  el.inLab.textContent = (n === 'them' ? 'Their' : n + '’s') + (joiner() ? ' invite code' : ' reply code');
+
+  el.check.classList.toggle('off', over);
+  el.ok.hidden = el.no.hidden = view !== 'check';
+  el.done.hidden = !live;
+  el.fresh.hidden = over || view === 'pick' || view === 'check';
+  el.fresh.textContent = remote ? 'Start over' : 'New secret';
+  el.bar.hidden = el.tick.hidden = !live;
+  el.manual.hidden = true;
+  ready = false;
+  setCode(['–––', '–––']);
+
+  if (over) {
+    el.qr.innerHTML = ''; el.key.textContent = ''; el.acct.textContent = '';
+    const bad = view === 'bad', exp = note === 'expired';
+    el.big.textContent = bad ? 'Stopped' : exp ? 'Expired' : 'Erased';
+    el.gonep.textContent = bad ? 'The check numbers didn’t match, so a code was changed on the way. Nothing was kept. Start over, and send the codes a different way this time.'
+      : exp ? 'Setup codes last an hour. Start over when you’re both ready.'
+      : note === 'auto' ? 'Erased after 10 minutes. Make another if you still need one.'
+      : 'The secret now exists only in the authenticator apps that scanned it.';
+    el.again.textContent = bad || exp ? 'Start over' : 'Make another';
+    el.lbl.textContent = el.big.textContent;
+    el.hint.textContent = bad ? 'Don’t use anything from that attempt.' : 'Nothing is left on this page. Closing the tab clears it from memory too.';
+    el.auto.textContent = '';
+    return;
+  }
+  if (view === 'pick') {
+    el.lbl.textContent = 'Remote setup';
+    el.hint.textContent = 'One of you starts and sends an invite code. The other pastes it and sends back a reply. Both pages then work out the same secret, and it never travels.';
+  } else if (view === 'invite') {
+    el.lbl.textContent = 'Waiting for their reply';
+    el.hint.textContent = 'Send your invite code to ' + n + ', then paste their reply code here. Keep this tab open until you do.';
+  } else if (view === 'join') {
+    el.lbl.textContent = 'Waiting for the invite';
+    el.hint.textContent = 'Paste the invite code ' + n + ' sent you. Only go ahead if you expected it. If it came with a request to redo Sixproof, call ' + n + ' from the company directory first.';
+  } else if (view === 'check') {
+    el.lbl.textContent = 'Check number';
+    setCode(X.pending.sas);
+    el.hint.textContent = (X.role === 'R' ? 'Send your reply code back to ' + n + '. Then c' : 'C') +
+      'all ' + n + ' from the company directory and have them read you all 20 digits. Check every one. ' + (n === 'them' ? 'They' : n) +
+      ' will also call you the same way, and on that call you read them.';
+  } else if (S) {
+    const lab = label();
+    ready = !!lab;
+    el.done.disabled = !ready;
+    el.manual.hidden = !ready;
+    S.ctr = -1;
+    if (ready) {
+      el.qr.classList.remove('idle');
+      el.qr.innerHTML = drawQR(otpUri(S.secret, lab, ISSUER));
+      el.qr.setAttribute('aria-label', 'QR code for ' + ISSUER + ', ' + lab);
+      const b = document.createElement('b');
+      b.textContent = ISSUER + ' (' + lab + ')';
+      el.qrcap.replaceChildren('In the app, look for ', b);
+      el.key.textContent = S.secret.match(/.{1,4}/g).join(' ');
+      el.acct.textContent = ISSUER + ': ' + lab;
+      el.lbl.textContent = remote ? 'Your phone should show' : 'Both phones should show';
+      el.hint.textContent = remote
+        ? 'Scan it. Your phone and this page must show the same six digits. Then erase it from this page.'
+        : 'Scan with both phones, then compare. When all three numbers match, erase it from this page.';
+    } else {
+      el.manual.open = false; el.key.textContent = ''; el.acct.textContent = '';
+      el.qr.classList.add('idle');
+      el.qr.innerHTML = idleQR();
+      el.qr.setAttribute('aria-label', 'The QR code appears after both names are entered');
+      el.qrcap.textContent = 'Add both names to make the QR code.';
+      el.lbl.textContent = 'Waiting for names';
+      el.hint.textContent = 'The QR code and the number appear once both names are in.';
+    }
+  }
+  tick();
+}
+
+function clock(ms) { return Math.floor(ms / 60000) + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0'); }
+
+async function tick() {
+  const now = Date.now();
+  let end = 0;
+  if (view === 'live' && S) end = S.born + LIFE;
+  else if (X && (view === 'invite' || view === 'join' || view === 'check')) end = X.born + WAIT;
+  if (!end) { if (view === 'pick' || view === 'join') el.auto.textContent = ''; return; }
+  const rem = end - now;
+  if (rem <= 0) { erase(view === 'live' ? 'auto' : 'expired'); return; }
+  el.auto.textContent = (view === 'live' ? 'Erases itself in ' : 'Setup codes expire in ') + clock(rem);
+  if (view !== 'live' || !ready) return;
+  el.fill.style.transform = 'scaleX(' + ((30000 - now % 30000) / 30000).toFixed(3) + ')';
+  el.tick.textContent = 'New number in ' + (30 - Math.floor(now / 1000) % 30) + ' s';
+  const ctr = Math.floor(now / 30000);
+  if (ctr === S.ctr || busy) return;
+  busy = true;
+  const ck = S.ck;
+  try {
+    const c = await totp(ck, now);
+    if (S && S.ck === ck && ready && view === 'live') { S.ctr = ctr; el.code.textContent = c.slice(0, 3) + ' ' + c.slice(3); }
+  } finally { busy = false; }
+}
+
+function erase(why) { wipe(); seq++; note = why || ''; view = 'gone'; el.inp.value = ''; el.err.textContent = ''; render(); }
+
+async function startRoom(clearThem) {
+  wipe(); seq++;
+  if (clearThem) el.them.value = '';
+  mode = 'room'; view = 'live'; note = '';
+  el.inp.value = ''; el.err.textContent = '';
+  await useSecret(crypto.getRandomValues(new Uint8Array(20)));
+  render();
+}
+
+function startRemote(clearThem) {
+  wipe(); seq++;
+  if (clearThem) el.them.value = '';
+  mode = 'remote'; view = 'pick'; note = '';
+  el.inp.value = ''; el.err.textContent = '';
+  render();
+}
+
+function back() {
+  if (view !== 'check') return;
+  if (X && X.role === 'I') {
+    if (X.pending) X.pending.secret.fill(0);
+    X.pending = null; X.ct = null;
+    view = 'invite';
+  } else view = 'join';
+  render();
+}
+
+const MSG = {
+  none: 'That doesn’t look like a setup code. It starts with SP1 and runs about 2,100 characters.',
+  cut: 'That code is cut off. Copy the whole thing, from SP1 to the end.',
+  bad: 'That code was changed or damaged on the way. Ask them to copy it again, straight from their screen.',
+  old: 'That code is from a test version. Ask them to reload the page and start again.'
+};
+
+async function onCode() {
+  const my = ++seq, t = el.inp.value, j = joiner(), want = j ? 'I' : 'R';
+  el.err.textContent = '';
+  if (!t.trim()) { back(); return; }
+  const p = await parseCode(t);
+  if (my !== seq) return;
+  let msg = MSG[p.err] || '';
+  if (!msg && X && same(p.raw, X.role === 'I' ? X.ek : X.ct)) msg = 'That’s your own code. Paste the one they sent you.';
+  else if (!msg && p.kind !== want) msg = want === 'R' ? 'That’s an invite code. You need the reply code they send back.' : 'That’s a reply code. On this side, paste the invite code they sent.';
+  if (msg) { el.err.textContent = msg; back(); return; }
+  try {
+    if (j) {
+      if (!X || !same(X.ek, p.raw)) {
+        wipeX();
+        const x = await makeReply(p.raw);
+        if (my !== seq) { x.pending.secret.fill(0); return; }
+        X = x;
+      }
+    } else {
+      if (!X || !X.dk) return;
+      const r = await openReply(X, p.raw);
+      if (my !== seq || !X) { r.secret.fill(0); return; }
+      if (X.pending) X.pending.secret.fill(0);
+      X.ct = p.raw; X.pending = r;
+    }
+    view = 'check';
+    render();
+  } catch (e) {
+    if (my === seq) { el.err.textContent = 'That invite isn’t a valid key. Ask them to send it again.'; back(); }
+  }
+}
+
+el.mRoom.addEventListener('click', () => { if (mode !== 'room' || view === 'gone' || view === 'bad') startRoom(false); });
+el.mRemote.addEventListener('click', () => { if (mode !== 'remote' || view === 'gone' || view === 'bad') startRemote(false); });
+el.me.addEventListener('input', () => { if (view !== 'gone' && view !== 'bad') render(); });
+el.them.addEventListener('input', () => { if (view !== 'gone' && view !== 'bad') render(); });
+el.startBtn.addEventListener('click', async () => {
+  const my = ++seq, x = await makeInvite();
+  if (my !== seq || mode !== 'remote') { x.dk.fill(0); return; }
+  wipeX(); X = x; view = 'invite'; render();
+});
+el.joinBtn.addEventListener('click', () => { view = 'join'; render(); el.inp.focus(); });
+el.inp.addEventListener('input', onCode);
+el.out.addEventListener('focus', () => el.out.select());
+el.copyOut.addEventListener('click', async () => {
+  if (!X) return;
+  try { await navigator.clipboard.writeText(X.code); el.copyOut.textContent = 'Copied'; }
+  catch (e) { el.out.focus(); el.out.select(); el.copyOut.textContent = 'Selected. Copy it now'; }
+  setTimeout(() => { el.copyOut.textContent = 'Copy code'; }, 1800);
+});
+el.ok.addEventListener('click', async () => {
+  if (!X || !X.pending) return;
+  const bytes = X.pending.secret.slice();
+  wipeX(); seq++;
+  el.inp.value = ''; el.err.textContent = '';
+  await useSecret(bytes);
+  view = 'live';
+  render();
+});
+el.no.addEventListener('click', () => { wipe(); seq++; el.inp.value = ''; el.err.textContent = ''; view = 'bad'; note = ''; render(); });
+el.done.addEventListener('click', () => erase(''));
+el.fresh.addEventListener('click', async () => {
+  if (mode === 'remote') { startRemote(false); return; }
+  await startRoom(false);
+  if (ready) el.hint.textContent = 'New secret made. If anyone scanned the old one, delete that entry from their app.';
+});
+el.again.addEventListener('click', async () => {
+  const keep = view === 'bad' || note === 'expired';
+  if (mode === 'remote') startRemote(!keep); else await startRoom(!keep);
+  if (!keep) el.them.focus();
+});
+addEventListener('pagehide', () => { wipe(); seq++; view = 'gone'; note = ''; el.qr.innerHTML = ''; el.key.textContent = ''; el.out.value = ''; el.inp.value = ''; });
+addEventListener('pageshow', e => { if (e.persisted) render(); });
+
+if (window.crypto && crypto.subtle && crypto.getRandomValues) {
+  startRoom(false).catch(() => { el.hint.textContent = 'This browser couldn’t make a secure secret. Try a current Chrome, Edge, Safari or Firefox.'; });
+  setInterval(tick, 250);
+  el.mRemote.disabled = true;
+  if (typeof WebAssembly === 'object') {
+    loadKem(MLKEM_WASM_B64).then(
+      () => { el.mRemote.disabled = false; },
+      () => { el.mRemote.textContent = 'Remote (unavailable)'; el.mRemote.title = 'This browser failed the ML-KEM self-test, so Remote setup is off. Same room still works.'; });
+  } else el.mRemote.textContent = 'Remote (unavailable)';
+} else {
+  el.hint.textContent = 'This page needs a secure (https) connection and a current browser to make a secret.';
+  el.fresh.hidden = el.mRemote.disabled = true;
+}
+})();
+</script>
+</body>
+</html>
