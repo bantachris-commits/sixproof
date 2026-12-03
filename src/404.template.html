@@ -6,6 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <!--@CSP@-->
 <title>Page not found · Sixproof</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f7b5f'/><g fill='%23fff'><circle cx='11.5' cy='8.5' r='2.9'/><circle cx='11.5' cy='16' r='2.9'/><circle cx='11.5' cy='23.5' r='2.9'/></g><g fill='%23a9e7cf'><circle cx='20.5' cy='8.5' r='2.9'/><circle cx='20.5' cy='16' r='2.9'/><circle cx='20.5' cy='23.5' r='2.9'/></g></svg>">
 <style>
 @font-face{font-family:"Space Grotesk";font-style:normal;font-weight:500;font-display:swap;src:url(data:font/woff2;base64,/*@FONT@*/) format("woff2")}
 :root{color-scheme:light dark;--paper:light-dark(#ffffff,#10161d);--ink:light-dark(#1b2a3a,#e8edf2);--jade:light-dark(#0f7b5f,#4cc99f);--onjade:light-dark(#ffffff,#0b1a14)}
@@ -16,7 +17,10 @@ a{color:inherit}
 :focus-visible{outline:3px solid var(--jade);outline-offset:2px;border-radius:6px}
 .wrap{width:100%;max-width:1200px;margin-inline:auto;padding-inline:max(5vw,18px)}
 header{padding-block:22px}
-.wordmark{font:500 22px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;text-decoration:none}
+.wordmark{display:inline-flex;align-items:center;gap:10px;font:500 22px "Space Grotesk",system-ui,sans-serif;letter-spacing:-.02em;text-decoration:none}
+.mark{width:20px;height:27px;flex:none}
+.mark .l{fill:currentColor}
+.mark .r{fill:var(--jade)}
 main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding-block:48px 96px}
 h1{font:500 clamp(44px,6vw,80px)/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.035em;margin:0;text-wrap:balance}
 p{margin:0;font-size:20px;max-width:34ch}
@@ -25,7 +29,7 @@ p{margin:0;font-size:20px;max-width:34ch}
 </style>
 </head>
 <body>
-<header class="wrap"><a class="wordmark" href="/">Sixproof</a></header>
+<header class="wrap"><a class="wordmark" href="/"><svg class="mark" viewBox="7.2 4.2 17.6 23.6" aria-hidden="true"><g class="l"><circle cx="11" cy="8" r="3.3"/><circle cx="11" cy="16" r="3.3"/><circle cx="11" cy="24" r="3.3"/></g><g class="r"><circle cx="21" cy="8" r="3.3"/><circle cx="21" cy="16" r="3.3"/><circle cx="21" cy="24" r="3.3"/></g></svg>Sixproof</a></header>
 <main class="wrap">
   <h1>Nothing at your six.</h1>
   <p>That page isn’t here. Head back to the start to set up a code.</p>

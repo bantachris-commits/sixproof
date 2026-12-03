@@ -36,12 +36,17 @@ def totp(secret_b32, t):
 
 def qr(page, path):
     data = ""
-    for attempt in range(3):  # OpenCV occasionally misses a clean code; take a fresh screenshot and retry
+    # OpenCV's default detector misses some perfectly clean codes (it depends on the random secret),
+    # so fall back to its ArUco-based detector, and retake the screenshot in case it caught a redraw.
+    for attempt in range(3):
         page.locator("#qr").screenshot(path=path)
         img = cv2.imread(path)
-        for scale in (1, 2, 3):  # small on-screen QR codes decode more reliably when upscaled
-            big = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST) if scale > 1 else img
-            data, _, _ = cv2.QRCodeDetector().detectAndDecode(big)
+        for detector in (cv2.QRCodeDetector(), cv2.QRCodeDetectorAruco()):
+            for scale in (1, 2, 3):  # small on-screen QR codes decode more reliably when upscaled
+                big = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST) if scale > 1 else img
+                data = detector.detectAndDecode(big)[0]
+                if data:
+                    break
             if data:
                 break
         if data:

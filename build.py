@@ -70,7 +70,7 @@ def main() -> None:
     meta = ""
     if csp:
         meta = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
-                f"style-src {hashes(page, 'style')}; font-src data:; form-action 'none'; base-uri 'none'\">")
+                f"style-src {hashes(page, 'style')}; font-src data:; img-src data:; form-action 'none'; base-uri 'none'\">")
     page = page.replace("<!--@CSP@-->", meta).encode()
     (out / "404.html").write_bytes(page)
     print(f"dist/404.html    {len(page)} bytes  sha256 {sha256(page)}")
