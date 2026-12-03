@@ -41,7 +41,11 @@ def qr(page, path):
         if data:
             break
     if not data:
-        raise AssertionError(f"could not decode QR code from {path}")
+        state = page.evaluate("""() => ({lbl: document.getElementById('lbl').textContent,
+            qrClass: document.getElementById('qr').className, cap: document.getElementById('qrcap').textContent,
+            box: (r => [r.width, r.height].map(Math.round))(document.getElementById('qr').getBoundingClientRect()),
+            okHidden: document.getElementById('ok').hidden, hint: document.getElementById('hint').textContent})""")
+        raise AssertionError(f"could not decode QR code from {path} ({img.shape[1]}x{img.shape[0]} px): {state}")
     u = urllib.parse.urlparse(data)
     return urllib.parse.unquote(u.path), urllib.parse.parse_qs(u.query)["secret"][0]
 
@@ -108,7 +112,10 @@ def main():
         d = page(); d.click("#mRemote"); d.click("#joinBtn"); d.fill("#inp", m.input_value("#out")); d.wait_for_timeout(400)
         check(d.inner_text("#code").split() != sas_a, "swapped invite gives a different check number")
 
-        a.click("#ok"); b.click("#ok"); a.wait_for_timeout(600); b.wait_for_timeout(600)
+        a.click("#ok"); b.click("#ok")
+        for pg in (a, b):
+            pg.wait_for_selector('#qr svg path[fill="#000"]', timeout=5000)
+            pg.wait_for_timeout(300)
         _, sa = qr(a, str(tmp / "sp_a.png")); _, sb = qr(b, str(tmp / "sp_b.png"))
         check(sa == sb, "both QR codes carry the same secret")
         check(code_now(a, sa) and code_now(b, sb), "both live codes match independent TOTP")
