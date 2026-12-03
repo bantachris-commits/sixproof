@@ -70,7 +70,7 @@ node test/kat.mjs 100 | python3 test/kat_crosscheck.py   # ML-KEM vs kyber-py (p
 python3 build.py && python3 test/e2e.py                  # two-browser end-to-end test
 ```
 
-CI runs all of these on every push. Pushing to `main` deploys to GitHub Pages with a build attestation; pushing a `v*` tag publishes a release.
+CI runs all of these on every push. When CI passes on `main`, the site deploys to GitHub Pages with a build attestation; pushing a `v*` tag publishes a release.
 
 ## License
 
