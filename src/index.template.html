@@ -107,9 +107,14 @@ input:focus,textarea:focus{outline:none;border-color:var(--jade);box-shadow:0 0 
 .code{margin:0;font-size:clamp(40px,23cqi,88px);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .code.sas{display:grid;grid-template-columns:repeat(2,max-content);gap:.1em .4em;font-size:clamp(24px,14.5cqi,46px);line-height:1.1}
 .check.off .code{opacity:.35}
-.bar{height:8px;border-radius:8px;background:var(--jadetint);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--jade);transform-origin:left;transition:transform .25s linear}
-.tick{margin:0;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.55em}
+.timer{display:flex;align-items:center;gap:14px;margin-top:4px}
+.ring{width:52px;height:52px;flex:none}
+.ring circle{fill:none;stroke-width:5}
+.ring .trk{stroke:var(--jadetint)}
+.ring #fill{stroke:var(--jade);stroke-dasharray:100 100;transition:stroke-dashoffset .25s linear}
+.ring .at6{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+.ring text{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;font-size:17px;fill:var(--ink);font-variant-numeric:tabular-nums}
+.tick{margin:0;font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
 .hint{margin:4px 0 0;font-size:16px}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .acts:not(:has(button:not([hidden]))){display:none}
@@ -144,6 +149,9 @@ h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
 .hood dt{font-weight:600;padding-top:12px}
 .hood dd{margin:0;overflow-wrap:anywhere;color:var(--muted)}
 .hood a{color:var(--jade)}
+.story{margin-top:56px;padding-top:36px;border-top:1px solid var(--line);font-size:16px}
+.story p{margin:0;max-width:62ch;color:var(--muted)}
+.story .storyhead{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;font-size:26px;line-height:1.2;letter-spacing:-.02em;color:var(--ink);margin-bottom:4px}
 .credit{color:var(--muted);margin:36px 0 0;font-size:13px}
 
 @media(max-width:600px){.nav nav a:not(.src){display:none}.names{padding:16px 16px 18px}.body{padding:20px 16px 22px}.band{padding:10px}}
@@ -161,7 +169,7 @@ h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
   .pitch{grid-column:1/6;grid-row:2;padding-top:6px}
   .card{grid-column:6/13;grid-row:2}
 }
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.ring #fill{transition:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -180,7 +188,7 @@ h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
 <main id="top">
 <section class="hero" aria-labelledby="h-hero">
   <div class="wrap herogrid">
-    <h1 id="h-hero">Make sure it’s really them.</h1>
+    <h1 id="h-hero">Check your six.</h1>
     <div class="pitch">
       <p class="lede">Post-quantum safe, out-of-band mutual identification using the authenticator app of your choice.</p>
       <p class="ctas"><a class="btn primary" id="cta" href="#setup">Set up a code</a><a class="textlink" href="#how">How it works</a></p>
@@ -253,8 +261,10 @@ h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
         <div class="check" id="check">
           <p class="lbl" id="lbl">Waiting for names</p>
           <p class="code" id="code">––– –––</p>
-          <div class="bar" id="bar"><i id="fill"></i></div>
-          <p class="tick" id="tick"></p>
+          <div class="timer" id="bar">
+            <svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle class="trk" cx="28" cy="28" r="23"/><circle id="fill" cx="28" cy="28" r="23" pathLength="100" transform="rotate(90 28 28)"/><path class="at6" d="M28 44.5V54.5"/><text id="secs" x="28" y="34" text-anchor="middle"></text></svg>
+            <p class="tick" id="tick"></p>
+          </div>
           <p class="hint" id="hint">The QR code and the number show up once both names are in.</p>
           <div class="acts">
             <button class="btn primary" id="ok" type="button" hidden>I heard all 20. They match</button>
@@ -336,6 +346,10 @@ h3{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0 0 6px}
       <dt>Source</dt><dd><a href="/*@REPO@*/">/*@REPOTEXT@*/</a>. Build it yourself and compare this file’s SHA-256 with the release.</dd>
       <dt>This page</dt><dd>Only open it from a link you already trust, never one that shows up with an invite code. A fake copy could hand you a secret someone else already knows.</dd>
     </dl>
+    <div class="story">
+      <p class="storyhead">Check your six.</p>
+      <p>Pilots say it when they mean watch your back, the one spot you can’t see. Here it means six digits, checked before the money moves.</p>
+    </div>
     <p class="credit">Bundled: mlkem-native v2.0.0 (Apache-2.0, ISC or MIT), qrcode-generator 1.4.4 by Kazuhiko Arase (MIT, unminified and byte-identical to the npm package), Space Grotesk by Florian Karsten (OFL). QR Code is a registered trademark of DENSO WAVE INCORPORATED.</p>
   </div>
 </footer>
@@ -354,7 +368,7 @@ const MLKEM_WASM_B64 = '/*@WASM@*/';
 const $ = id => document.getElementById(id);
 const ISSUER = 'Sixproof', LIFE = 10 * 60 * 1000, WAIT = 60 * 60 * 1000;
 const el = {};
-for (const k of ['mRoom','mRemote','me','them','names','remote','pick','startBtn','joinBtn','outBlk','outLab','out','outNote','copyOut','inBlk','inLab','inp','err','qrwrap','qr','qrcap','manual','key','acct','erased','big','gonep','again','check','lbl','code','bar','fill','tick','hint','ok','no','done','fresh','auto']) el[k] = $(k);
+for (const k of ['mRoom','mRemote','me','them','names','remote','pick','startBtn','joinBtn','outBlk','outLab','out','outNote','copyOut','inBlk','inLab','inp','err','qrwrap','qr','qrcap','manual','key','acct','erased','big','gonep','again','check','lbl','code','bar','fill','secs','tick','hint','ok','no','done','fresh','auto']) el[k] = $(k);
 
 // mode: room | remote.  view: live | pick | invite | join | check | gone | bad
 let mode = 'room', view = 'live', note = '', S = null, X = null, ready = false, busy = false, seq = 0;
@@ -439,13 +453,13 @@ function render() {
   if (over) {
     el.qr.innerHTML = ''; el.key.textContent = ''; el.acct.textContent = '';
     const bad = view === 'bad', exp = note === 'expired';
-    el.big.textContent = bad ? 'Stopped' : exp ? 'Expired' : 'Erased';
+    el.lbl.textContent = bad ? 'Stopped' : exp ? 'Expired' : 'Erased';
+    el.big.textContent = bad || exp || note === 'auto' ? el.lbl.textContent : 'You’ve got each other’s six.';
     el.gonep.textContent = bad ? 'The check numbers didn’t match, which means a code got changed somewhere along the way. Nothing was saved. Start over and send the codes a different way.'
       : exp ? 'Setup codes only last an hour. Start over when you’re both ready.'
       : note === 'auto' ? 'Erased after 10 minutes. Make a new one if you still need it.'
-      : 'Now the secret only lives in the authenticator apps that scanned it.';
+      : 'The secret is gone from this page. Now it only lives in the authenticator apps that scanned it.';
     el.again.textContent = bad || exp ? 'Start over' : 'Make another';
-    el.lbl.textContent = el.big.textContent;
     el.hint.textContent = bad ? 'Don’t use anything from that attempt.' : 'Nothing is left on this page. Closing the tab clears it from memory too.';
     el.auto.textContent = '';
     return;
@@ -509,8 +523,10 @@ async function tick() {
   if (rem <= 0) { erase(view === 'live' ? 'auto' : 'expired'); return; }
   el.auto.textContent = (view === 'live' ? 'Erases itself in ' : 'Setup codes expire in ') + clock(rem);
   if (view !== 'live' || !ready) return;
-  el.fill.style.transform = 'scaleX(' + ((30000 - now % 30000) / 30000).toFixed(3) + ')';
-  el.tick.textContent = 'New number in ' + (30 - Math.floor(now / 1000) % 30) + ' s';
+  el.fill.style.strokeDashoffset = (100 * (now % 30000) / 30000).toFixed(2);
+  const secs = 30 - Math.floor(now / 1000) % 30;
+  el.secs.textContent = secs;
+  el.tick.textContent = 'New number in ' + secs + ' s';
   const ctr = Math.floor(now / 30000);
   if (ctr === S.ctr || busy) return;
   busy = true;

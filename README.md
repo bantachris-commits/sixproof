@@ -37,7 +37,7 @@ Rebuild it yourself:
 ```sh
 sudo apt install clang-18 lld-18    # Ubuntu 24.04 ships clang 18.1.3
 wasm/build.sh                       # rebuilds ML-KEM from mlkem-native v2.0.0 and compares the hash
-python3 build.py                    # writes dist/index.html and dist/SHA256SUMS
+python3 build.py                    # writes dist/index.html, dist/404.html and dist/SHA256SUMS
 ```
 
 ## Run it offline

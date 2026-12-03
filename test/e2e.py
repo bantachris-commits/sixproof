@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Browser end-to-end test of dist/index.html (run `python3 build.py` first).
 
-Checks: same-room QR decodes and its live code matches an independent TOTP; remote setup
+Checks: same-room QR decodes and its live code matches an independent TOTP; the countdown
+ring agrees with the seconds shown; erasing after setup shows the done message; remote setup
 between two browsers gives the same check number, QR secret and live code; a swapped code
 gives a different check number; damaged codes are caught; no console errors, no CSP
-violations, no network requests beyond the page itself; no sideways scroll at 400/720 px.
+violations, no network requests beyond the page itself; no sideways scroll at 400/720 px;
+404.html renders under its own CSP.
 
     pip install playwright==1.63.0 opencv-python-headless==5.0.0.93 numpy==2.5.3
     CHROME=/usr/bin/google-chrome python3 test/e2e.py
@@ -33,13 +35,18 @@ def totp(secret_b32, t):
 
 
 def qr(page, path):
-    page.locator("#qr").screenshot(path=path)
-    img, data = cv2.imread(path), ""
-    for scale in (1, 2, 3):  # small on-screen QR codes decode more reliably when upscaled
-        big = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST) if scale > 1 else img
-        data, _, _ = cv2.QRCodeDetector().detectAndDecode(big)
+    data = ""
+    for attempt in range(3):  # OpenCV occasionally misses a clean code; take a fresh screenshot and retry
+        page.locator("#qr").screenshot(path=path)
+        img = cv2.imread(path)
+        for scale in (1, 2, 3):  # small on-screen QR codes decode more reliably when upscaled
+            big = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST) if scale > 1 else img
+            data, _, _ = cv2.QRCodeDetector().detectAndDecode(big)
+            if data:
+                break
         if data:
             break
+        page.wait_for_timeout(300)
     if not data:
         state = page.evaluate("""() => ({lbl: document.getElementById('lbl').textContent,
             qrClass: document.getElementById('qr').className, cap: document.getElementById('qrcap').textContent,
@@ -87,6 +94,10 @@ def main():
         check(label.startswith("/Sixproof:Chris + Dana, "), f"same-room QR label {label!r}")
         check(code_now(a, secret), "same-room page code matches independent TOTP")
         check(a.evaluate("['S','X','el','b32','makeInvite','KEM','W'].filter(k => k in window)") == [], "nothing leaks to window")
+        secs, tick, off = a.evaluate("""() => [document.getElementById('secs').textContent, document.getElementById('tick').textContent,
+            parseFloat(document.getElementById('fill').style.strokeDashoffset)]""")
+        check(secs.isdigit() and 1 <= int(secs) <= 30 and tick == f"New number in {secs} s" and 0 <= off < 100,
+              f"countdown ring agrees with the seconds shown ({secs}, {tick!r}, offset {off})")
 
         # Remote: Chris starts, Dana joins
         a.click("#mRemote"); a.click("#startBtn"); a.wait_for_timeout(300)
@@ -119,11 +130,21 @@ def main():
         _, sa = qr(a, str(tmp / "sp_a.png")); _, sb = qr(b, str(tmp / "sp_b.png"))
         check(sa == sb, "both QR codes carry the same secret")
         check(code_now(a, sa) and code_now(b, sb), "both live codes match independent TOTP")
+        a.click("#done"); a.wait_for_timeout(200)
+        check(a.inner_text("#big") == "You’ve got each other’s six." and a.inner_text("#lbl") == "Erased"
+              and not a.is_visible("#qrwrap"), "erasing after setup shows the done message and no QR")
 
         # Layout
         for w, scheme in [(400, "dark"), (720, "light")]:
             n = page(w, 900, scheme)
             check(n.evaluate("document.documentElement.scrollWidth") <= w, f"no sideways scroll at {w}px {scheme}")
+
+        # Not-found page: its own CSP, no scripts
+        nf = browser.new_page()
+        nf.on("console", lambda m: m.type in ("error", "warning") and "favicon" not in m.text and errors.append("404: " + m.text))
+        nf.goto(url.replace("index.html", "404.html"))
+        check(nf.inner_text("h1") == "Nothing at your six." and nf.get_attribute("a.btn", "href") == "/", "404 page renders")
+        check(nf.evaluate("document.fonts.check('500 20px \"Space Grotesk\"')"), "404 page font loads under its CSP")
 
         browser.close()
 

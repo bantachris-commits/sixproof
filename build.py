@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build dist/index.html: one self-contained file, byte-for-byte reproducible.
+Also builds dist/404.html, a static not-found page with no scripts.
 
     python3 build.py            strict Content-Security-Policy (for GitHub Pages / self-hosting)
     python3 build.py --no-csp   no CSP meta tag (for hosts that inject their own scripts)
@@ -17,6 +18,11 @@ REPO = os.environ.get("SIXPROOF_REPO", "https://github.com/bantachris-commits/si
 
 def sha256(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
+
+
+def hashes(html: str, tag: str) -> str:
+    bodies = re.findall(rf"<{tag}>(.*?)</{tag}>", html, flags=re.S)
+    return " ".join("'sha256-" + base64.b64encode(hashlib.sha256(b.encode()).digest()).decode() + "'" for b in bodies)
 
 
 def main() -> None:
@@ -45,12 +51,9 @@ def main() -> None:
 
     meta = ""
     if csp:
-        def hashes(tag: str) -> str:
-            bodies = re.findall(rf"<{tag}>(.*?)</{tag}>", html, flags=re.S)
-            return " ".join("'sha256-" + base64.b64encode(hashlib.sha256(b.encode()).digest()).decode() + "'" for b in bodies)
         policy = ("default-src 'none'; "
-                  f"script-src {hashes('script')} 'wasm-unsafe-eval'; "
-                  f"style-src {hashes('style')}; "
+                  f"script-src {hashes(html, 'script')} 'wasm-unsafe-eval'; "
+                  f"style-src {hashes(html, 'style')}; "
                   "font-src data:; img-src data:; connect-src 'none'; "
                   "form-action 'none'; base-uri 'none'")
         meta = f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
@@ -62,6 +65,15 @@ def main() -> None:
     (out / "index.html").write_bytes(data)
     (out / "SHA256SUMS").write_text(f"{sha256(data)}  index.html\n")
     print(f"dist/index.html  {len(data)} bytes  sha256 {sha256(data)}  csp={'on' if csp else 'off'}")
+
+    page = (ROOT / "src/404.template.html").read_text().replace("/*@FONT@*/", parts["/*@FONT@*/"])
+    meta = ""
+    if csp:
+        meta = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+                f"style-src {hashes(page, 'style')}; font-src data:; form-action 'none'; base-uri 'none'\">")
+    page = page.replace("<!--@CSP@-->", meta).encode()
+    (out / "404.html").write_bytes(page)
+    print(f"dist/404.html    {len(page)} bytes  sha256 {sha256(page)}")
 
 
 if __name__ == "__main__":
